@@ -65,6 +65,15 @@ fn with_app<T>(f: impl FnOnce(&mut App) -> T) -> Option<T> {
 }
 
 pub fn run(args: &[String]) {
+    // Con PawnIO installato servono i privilegi di amministratore: si riavvia elevato.
+    // Va fatto prima di prendere il mutex dell'istanza unica, altrimenti la copia elevata
+    // lo trova ancora occupato da questa e si chiude subito.
+    if find_host().is_none() && pawnio::installed() && !autostart::is_elevated() && !args.iter().any(|a| a == "--no-elevate") {
+        if relaunch_elevated(args) {
+            return;
+        }
+    }
+
     // Un'istanza sola: se Glance è già aperto, gli chiediamo di aprire le impostazioni.
     let name = win::wide("Local\\GlanceMain");
     let mutex = unsafe { CreateMutexW(None, true, PCWSTR(name.as_ptr())) };
@@ -78,13 +87,6 @@ pub fn run(args: &[String]) {
     }
     let _mutex = mutex;
 
-    // Con PawnIO installato servono i privilegi di amministratore: si riavvia elevato.
-    if pawnio::installed() && !autostart::is_elevated() && !args.iter().any(|a| a == "--no-elevate") {
-        if relaunch_elevated(args) {
-            return;
-        }
-    }
-
     let hw = hardware::detect();
     let mut cfg = Config::load();
     let first_run = !crate::config::path().exists();
@@ -94,6 +96,18 @@ pub fn run(args: &[String]) {
 
     let Ok(gfx) = Gfx::new() else { return };
     let host = create_window(HOST_CLASS, "Glance", host_proc, WINDOW_EX_STYLE(0), WS_OVERLAPPED);
+    // Glance gira da amministratore: lascia passare i messaggi che arrivano da programmi
+    // senza privilegi (un secondo avvio dal collegamento, la finestra impostazioni).
+    for m in [WM_OPEN_SETTINGS, WM_RELOAD, WM_TOGGLE_MOVE] {
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::ChangeWindowMessageFilterEx(
+                host,
+                m,
+                windows::Win32::UI::WindowsAndMessaging::MSGFLT_ALLOW,
+                None,
+            );
+        }
+    }
     let ov_hwnd = create_window(
         "GlanceOverlay",
         "Glance overlay",
@@ -217,6 +231,10 @@ fn find_host() -> Option<HWND> {
 }
 
 fn relaunch_elevated(args: &[String]) -> bool {
+    // Con l'avvio automatico attivo, l'attività pianificata ha già i privilegi: niente richiesta UAC.
+    if args.len() <= 1 && autostart::run_now() {
+        return true;
+    }
     let Ok(exe) = std::env::current_exe() else { return false };
     let exe = win::wide(&exe.to_string_lossy());
     let params = win::wide(&args.iter().skip(1).map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(" "));

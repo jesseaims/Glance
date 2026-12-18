@@ -31,6 +31,12 @@ pub fn set(enabled: bool) -> bool {
     }
 }
 
+/// Avvia subito l'attività dell'avvio automatico: Glance parte già come amministratore,
+/// senza richiesta UAC. False se l'attività non esiste.
+pub fn run_now() -> bool {
+    is_enabled() && schtasks(&["/Run", "/TN", TASK])
+}
+
 pub fn is_elevated() -> bool {
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};

@@ -696,6 +696,7 @@ export component SettingsWindow inherits Window {
     in property <bool> overlay-visible: true;
     in property <bool> pawnio-ready;
     in property <string> pawnio-status;
+    in property <string> pawnio-action: "Installa PawnIO";
     in property <string> pawnio-hint;
     in property <bool> pawnio-needed;
     in-out property <string> selected-id;
@@ -889,7 +890,7 @@ export component SettingsWindow inherits Window {
                                 }
                                 Button {
                                     y: (parent.height - self.height) / 2;
-                                    text: "Installa PawnIO";
+                                    text: root.pawnio-action;
                                     clicked => { root.open-pawnio(); }
                                 }
                             }
@@ -976,7 +977,7 @@ export component SettingsWindow inherits Window {
                         label: "Driver PawnIO";
                         hint: "Serve per le temperature di CPU, scheda madre e RAM";
                         Text { text: root.pawnio-status; color: root.pawnio-ready ? Pal.text : Pal.mute; font-size: 13px; font-weight: 500; vertical-alignment: center; }
-                        if !root.pawnio-ready: Button { y: (parent.height - self.height) / 2; text: "Installa PawnIO"; clicked => { root.open-pawnio(); } }
+                        if !root.pawnio-ready: Button { y: (parent.height - self.height) / 2; text: root.pawnio-action; clicked => { root.open-pawnio(); } }
                         Rectangle { }
                     }
                     SettingRow {

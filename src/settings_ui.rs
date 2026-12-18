@@ -288,11 +288,12 @@ fn refresh(ui: &SettingsWindow, st: &State) {
         match status {
             pawnio::Status::NotInstalled => "Servono per leggerle il driver PawnIO e l'avvio come amministratore.",
             pawnio::Status::NeedsAdmin => "PawnIO è installato: riavvia Glance come amministratore.",
-            pawnio::Status::MissingModules => "PawnIO è installato, ma mancano i suoi moduli nella cartella di Glance.",
+            pawnio::Status::MissingModules => "PawnIO è installato: mancano i suoi moduli nella cartella modules accanto a glance.exe.",
             pawnio::Status::Ready => "Temperature di CPU e scheda madre attive.",
         }
         .into(),
     );
+    ui.set_pawnio_action(if status == pawnio::Status::MissingModules { "Scarica i moduli" } else { "Installa PawnIO" }.into());
     let needed = status != pawnio::Status::Ready
         && st.hw.components.iter().any(|c| {
             let d = c.needs_driver;
@@ -528,7 +529,10 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
             }
         });
     }
-    ui.on_open_pawnio(|| open_url(pawnio::PAWNIO_URL));
+    ui.on_open_pawnio(|| {
+        let url = if pawnio::status() == pawnio::Status::MissingModules { pawnio::MODULES_URL } else { pawnio::PAWNIO_URL };
+        open_url(url)
+    });
     ui.on_open_folder(|| {
         let _ = std::fs::create_dir_all(config::dir());
         open_url(&config::dir().to_string_lossy());
