@@ -1,20 +1,26 @@
-// Finestra impostazioni di Glance. Direzione: "Manifesto svizzero"
-// (inchiostro scuro, grottesco neutro, un solo colore segnale, griglia modulare).
+// Finestra impostazioni di Glance. Direzione: "Notte e crema"
+// (i colori del logo: fondo blu notte, testo crema, accento azzurro dei capelli,
+// il rosso del colletto come unico filo; griglia modulare per la posizione).
 
 import "../assets/fonts/Geist-Latin.ttf";
 
 export global Pal {
-    out property <color> ink: #111214;
-    out property <color> panel: #18191C;
-    out property <color> raise: #202125;
-    out property <color> hover: #1C1D21;
-    out property <color> line: #2A2B30;
-    out property <color> text: #F1EFE9;
-    out property <color> mute: #8E8D88;
-    out property <color> dim: #5E5D5A;
-    out property <color> warn: #F2B33D;
-    out property <color> crit: #FF5A4E;
-    in-out property <color> accent: #5B8CFF;
+    out property <color> ink: #0B1019;
+    out property <color> bar: #0E1420;
+    out property <color> panel: #111826;
+    out property <color> raise: #151D2C;
+    out property <color> hover: #121A27;
+    out property <color> line: #212B3C;
+    out property <color> line-strong: #2E3A4F;
+    out property <color> text: #F3E9DA;
+    out property <color> soft: #C9C3B8;
+    out property <color> mute: #93A0B4;
+    out property <color> dim: #5A6578;
+    out property <color> warn: #E2AB50;
+    out property <color> crit: #D0503F;
+    // Il rosso del colletto: solo come filo (barra in alto, riga scelta). Mai per gli stati.
+    out property <color> collar: #8E2F27;
+    in-out property <color> accent: #8CA0BB;
 }
 
 export struct MetricItem {
@@ -66,7 +72,7 @@ component Switch inherits Rectangle {
     width: 36px;
     height: 20px;
     border-radius: 10px;
-    background: root.on ? Pal.accent : #3A3B40;
+    background: root.on ? Pal.accent : #253044;
     animate background { duration: 150ms; easing: ease-out; }
     knob := Rectangle {
         width: 14px;
@@ -74,7 +80,7 @@ component Switch inherits Rectangle {
         y: 3px;
         x: root.on ? parent.width - self.width - 3px : 3px;
         border-radius: 7px;
-        background: root.on ? #FFFFFF : #9A9994;
+        background: root.on ? Pal.ink : Pal.mute;
         animate x { duration: 150ms; easing: ease-out; }
     }
     TouchArea {
@@ -138,7 +144,7 @@ component Button inherits Rectangle {
             horizontal-alignment: center;
             font-size: 13px;
             font-weight: 500;
-            color: root.primary ? #0B0C0E : Pal.text;
+            color: root.primary ? Pal.ink : Pal.text;
         }
     }
     ta := TouchArea {
@@ -158,8 +164,8 @@ component Chip inherits Rectangle {
     border-radius: 6px;
     border-width: 1px;
     property <bool> lit: root.on && root.available && !root.muted;
-    border-color: root.lit ? Pal.accent.with-alpha(0.55) : ta.has-hover ? #3A3B40 : Pal.line;
-    background: root.lit ? Pal.accent.with-alpha(0.14) : root.on ? #FFFFFF.with-alpha(0.04) : transparent;
+    border-color: root.lit ? Pal.accent.with-alpha(0.55) : ta.has-hover ? Pal.line-strong : Pal.line;
+    background: root.lit ? Pal.accent.with-alpha(0.14) : root.on ? Pal.text.with-alpha(0.04) : transparent;
     animate background, border-color { duration: 120ms; }
     HorizontalLayout {
         padding-left: 10px;
@@ -169,7 +175,7 @@ component Chip inherits Rectangle {
             vertical-alignment: center;
             font-size: 12px;
             font-weight: 500;
-            color: root.lit ? Pal.text : root.muted && root.on && root.available ? #C4C2BC : root.available ? Pal.mute : root.on ? Pal.mute : Pal.dim;
+            color: root.lit ? Pal.text : root.muted && root.on && root.available ? Pal.soft : root.available ? Pal.mute : root.on ? Pal.mute : Pal.dim;
         }
     }
     ta := TouchArea {
@@ -311,7 +317,7 @@ component Tabs inherits Rectangle {
                     font-size: 13px;
                     font-weight: 500;
                     vertical-alignment: bottom;
-                    color: i == root.current ? Pal.text : tta.has-hover ? #C4C2BC : Pal.mute;
+                    color: i == root.current ? Pal.text : tta.has-hover ? Pal.soft : Pal.mute;
                 }
             }
             Rectangle {
@@ -339,13 +345,13 @@ component PreviewOverlay inherits Rectangle {
     in property <string> focus-id;
     property <length> vs: 13px * root.scale;
     property <length> ls: 9px * root.scale;
-    property <color> fg: root.light ? #111214 : #F1EFE9;
-    property <color> lab: root.light ? #4A4946 : #B9B7B1;
-    property <color> absent: root.light ? #9A9893 : #7A7975;
-    property <color> unit-c: root.light ? #5E5D5A : #9A9893;
+    property <color> fg: root.light ? #0B1019 : #F3E9DA;
+    property <color> lab: root.light ? #3A4558 : #C5BCAF;
+    property <color> absent: root.light ? #8A93A3 : #6F7A8C;
+    property <color> unit-c: root.light ? #5A6578 : #93A0B4;
     // Stesse proporzioni dell'overlay vero (valore 16, unità 10.5).
     property <length> us: root.vs * 10.5 / 16;
-    background: (root.light ? #F1EFE9 : #111214).with-alpha(root.bg-opacity);
+    background: (root.light ? #F3E9DA : #0B1019).with-alpha(root.bg-opacity);
     border-radius: 6px;
     border-width: 1.5px;
     border-color: Pal.accent;
@@ -353,8 +359,8 @@ component PreviewOverlay inherits Rectangle {
     height: body.preferred-height;
 
     function cell-color(state: int) -> color {
-        if (state == 1) { return root.light ? #B87A00 : Pal.warn; }
-        if (state == 2) { return root.light ? #D63A2F : Pal.crit; }
+        if (state == 1) { return root.light ? #A8741C : Pal.warn; }
+        if (state == 2) { return root.light ? #B23A2E : Pal.crit; }
         if (state == 3) { return root.absent; }
         return root.fg;
     }
@@ -420,7 +426,7 @@ component PreviewOverlay inherits Rectangle {
             if ri > 0: HorizontalLayout {
                 padding-left: 12px * root.scale;
                 padding-right: 12px * root.scale;
-                Rectangle { width: 1px; background: (root.light ? #111214 : #F1EFE9).with-alpha(0.16); }
+                Rectangle { width: 1px; background: (root.light ? #0B1019 : #F3E9DA).with-alpha(0.16); }
             }
             VerticalLayout {
                 horizontal-stretch: 0;
@@ -479,7 +485,7 @@ component MonitorPreview inherits Rectangle {
     height: self.width / root.aspect;
     border-radius: 6px;
     clip: true;
-    background: @radial-gradient(circle, #33433A 0%, #1B241E 45%, #0C100E 100%);
+    background: @radial-gradient(circle, #26324A 0%, #131B2A 50%, #0B1019 100%);
 
     // La griglia modulare: tre colonne per tre righe. Clicca un modulo per spostare lì l'overlay.
     for cell[i] in [0, 1, 2, 3, 4, 5, 6, 7, 8]: Rectangle {
@@ -502,12 +508,12 @@ component MonitorPreview inherits Rectangle {
     for k in [1, 2]: Rectangle {
         x: k * root.width / 3;
         width: 1px;
-        for d in 60: Rectangle { y: d * 6px; height: 3px; width: 1px; background: #F1EFE9.with-alpha(0.14); }
+        for d in 60: Rectangle { y: d * 6px; height: 3px; width: 1px; background: Pal.text.with-alpha(0.14); }
     }
     for k in [1, 2]: Rectangle {
         y: k * root.height / 3;
         height: 1px;
-        for d in 100: Rectangle { x: d * 6px; width: 3px; height: 1px; background: #F1EFE9.with-alpha(0.14); }
+        for d in 100: Rectangle { x: d * 6px; width: 3px; height: 1px; background: Pal.text.with-alpha(0.14); }
     }
 
     ov := PreviewOverlay {
@@ -545,6 +551,8 @@ component ComponentRow inherits Rectangle {
     border-radius: 8px;
     background: root.selected ? Pal.raise : rta.has-hover ? Pal.hover : transparent;
     animate background { duration: 120ms; }
+    // Filo rosso del colletto sulla riga che stai modificando.
+    if root.selected: Rectangle { x: 0; width: 2px; background: Pal.collar; border-radius: 1px; }
     rta := TouchArea {
         clicked => { root.select(); }
     }
@@ -691,6 +699,7 @@ export component SettingsWindow inherits Window {
     in property <string> pawnio-hint;
     in property <bool> pawnio-needed;
     in-out property <string> selected-id;
+    in property <string> version;
     in property <bool> moving;
     in-out property <int> tab;
 
@@ -720,12 +729,28 @@ export component SettingsWindow inherits Window {
     VerticalLayout {
         // Barra superiore
         Rectangle {
-            height: 56px;
+            height: 68px;
+            background: Pal.bar;
+            // Il filo rosso del colletto, lungo tutto il bordo alto.
+            Rectangle { y: 0; height: 3px; background: Pal.collar; }
             HorizontalLayout {
-                padding-left: 28px;
+                padding-left: 24px;
                 padding-right: 28px;
+                padding-top: 3px;
                 spacing: 12px;
-                Text { text: "Glance"; font-size: 17px; font-weight: 700; color: Pal.text; vertical-alignment: center; }
+                Image {
+                    source: @image-url("../resources/logo-512.png");
+                    width: 44px;
+                    height: 44px;
+                    y: (parent.height - 44px) / 2;
+                    image-rendering: smooth;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text { text: "Glance"; font-size: 18px; font-weight: 700; color: Pal.text; }
+                    Text { text: "Monitor hardware"; font-size: 11px; font-weight: 500; color: Pal.mute; }
+                }
                 Rectangle { }
                 if root.hotkey != "": Text { text: "Mostra/nascondi"; color: Pal.mute; font-size: 13px; vertical-alignment: center; }
                 if root.hotkey != "": Rectangle {
@@ -852,7 +877,7 @@ export component SettingsWindow inherits Window {
                             border-radius: 8px;
                             border-width: 1px;
                             border-color: Pal.line;
-                            background: #16171A;
+                            background: Pal.panel;
                             HorizontalLayout {
                                 padding: 14px;
                                 spacing: 16px;
@@ -887,9 +912,9 @@ export component SettingsWindow inherits Window {
                         HorizontalLayout {
                             spacing: 10px;
                             alignment: start;
-                            for s in ["#5B8CFF", "#3DD68C", "#38BDF8", "#A78BFA", "#F472B6"]: Swatch {
+                            for s in ["#8CA0BB", "#6FA8B8", "#9C8FC9", "#7FA88E", "#A9B6CC"]: Swatch {
                                 y: (parent.height - self.height) / 2;
-                                c: s == "#5B8CFF" ? #5B8CFF : s == "#3DD68C" ? #3DD68C : s == "#38BDF8" ? #38BDF8 : s == "#A78BFA" ? #A78BFA : #F472B6;
+                                c: s == "#8CA0BB" ? #8CA0BB : s == "#6FA8B8" ? #6FA8B8 : s == "#9C8FC9" ? #9C8FC9 : s == "#7FA88E" ? #7FA88E : #A9B6CC;
                                 on: root.accent-hex == s;
                                 pick => { root.set-accent(s); }
                             }
@@ -959,6 +984,28 @@ export component SettingsWindow inherits Window {
                         hint: "%APPDATA%\\Glance";
                         Button { y: (parent.height - self.height) / 2; text: "Apri cartella"; clicked => { root.open-folder(); } }
                         Rectangle { }
+                    }
+                    // Informazioni: il logo grande, con nome e versione.
+                    Rectangle {
+                        height: 1px;
+                        background: Pal.line;
+                    }
+                    HorizontalLayout {
+                        spacing: 20px;
+                        padding-top: 4px;
+                        Image {
+                            source: @image-url("../resources/logo-512.png");
+                            width: 112px;
+                            height: 112px;
+                            image-rendering: smooth;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 4px;
+                            Text { text: "Glance"; font-size: 22px; font-weight: 700; color: Pal.text; }
+                            Text { text: "Versione " + root.version; font-size: 13px; font-weight: 500; color: Pal.soft; }
+                            Text { text: "Uso e temperature dei componenti, sopra i giochi o sul secondo monitor."; font-size: 12px; color: Pal.mute; wrap: word-wrap; }
+                        }
                     }
                 }
             }

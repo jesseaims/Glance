@@ -1,4 +1,4 @@
-//! Colori e misure condivisi da overlay e anteprima (direzione "Manifesto svizzero").
+//! Colori e misure condivisi da overlay e anteprima (direzione "Notte e crema", dai colori del logo).
 
 use crate::config::{Config, Theme, parse_hex};
 
@@ -14,9 +14,9 @@ impl Rgba {
     }
 }
 
-pub const WARN: Rgba = Rgba::hex(0xF2B33D);
-pub const CRIT: Rgba = Rgba::hex(0xFF5A4E);
-pub const ACCENT_DEFAULT: Rgba = Rgba::hex(0x5B8CFF);
+pub const WARN: Rgba = Rgba::hex(0xE2AB50);
+pub const CRIT: Rgba = Rgba::hex(0xD0503F);
+pub const ACCENT_DEFAULT: Rgba = Rgba::hex(0x8CA0BB);
 
 /// Tavolozza dell'overlay per il tema scelto.
 pub struct Palette {
@@ -42,29 +42,29 @@ pub fn palette(cfg: &Config) -> Palette {
     let accent = accent(cfg);
     match cfg.theme {
         Theme::Dark => Palette {
-            ground: Rgba::hex(0x111214).alpha(cfg.bg_opacity),
-            text: Rgba::hex(0xF1EFE9),
-            label: Rgba::hex(0xB9B7B1),
-            unit: Rgba::hex(0x9A9893),
-            absent: Rgba::hex(0x7A7975),
+            ground: Rgba::hex(0x0B1019).alpha(cfg.bg_opacity),
+            text: Rgba::hex(0xF3E9DA),
+            label: Rgba::hex(0xC5BCAF),
+            unit: Rgba::hex(0x93A0B4),
+            absent: Rgba::hex(0x6F7A8C),
             bar: accent.alpha(0.75),
             accent,
             warn: WARN,
             crit: CRIT,
-            divider: Rgba::hex(0xF1EFE9).alpha(0.14),
+            divider: Rgba::hex(0xF3E9DA).alpha(0.14),
         },
         Theme::Light => Palette {
-            ground: Rgba::hex(0xF1EFE9).alpha(cfg.bg_opacity),
-            text: Rgba::hex(0x111214),
-            label: Rgba::hex(0x4A4946),
-            unit: Rgba::hex(0x5E5D5A),
-            absent: Rgba::hex(0x9A9893),
+            ground: Rgba::hex(0xF3E9DA).alpha(cfg.bg_opacity),
+            text: Rgba::hex(0x0B1019),
+            label: Rgba::hex(0x3A4558),
+            unit: Rgba::hex(0x5A6578),
+            absent: Rgba::hex(0x8A93A3),
             bar: accent.alpha(0.85),
             accent,
             // Toni più scuri per restare leggibili su fondo chiaro.
-            warn: Rgba::hex(0xB87A00),
-            crit: Rgba::hex(0xD63A2F),
-            divider: Rgba::hex(0x111214).alpha(0.14),
+            warn: Rgba::hex(0xA8741C),
+            crit: Rgba::hex(0xB23A2E),
+            divider: Rgba::hex(0x0B1019).alpha(0.14),
         },
     }
 }

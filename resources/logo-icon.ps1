@@ -1,8 +1,10 @@
-# Genera resources/glance.ico: un quadrato scuro arrotondato con tre barre (le righe dell'overlay).
-# Uso: powershell -ExecutionPolicy Bypass -File resources/make-icon.ps1 [-Accent "#RRGGBB"]
-param([string]$Accent = "#5B8CFF")
-
+# Genera l'icona di Glance da logo.jpg: tutta l'immagine in un quadrato con angoli arrotondati,
+# uguale a ogni misura (tray, barra delle applicazioni, finestra).
+# Uso: powershell -ExecutionPolicy Bypass -File resources/logo-icon.ps1
 Add-Type -AssemblyName System.Drawing
+
+$root = Split-Path $PSScriptRoot -Parent
+$src = [System.Drawing.Image]::FromFile((Join-Path $root "logo.jpg"))
 
 function New-RoundedRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
     $p = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -15,43 +17,39 @@ function New-RoundedRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) 
     return $p
 }
 
-$accentColor = [System.Drawing.ColorTranslator]::FromHtml($Accent)
-$bg = [System.Drawing.Color]::FromArgb(255, 17, 18, 20)
-$dim = [System.Drawing.Color]::FromArgb(255, 92, 98, 108)
-$sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
-$pngs = @()
-
-foreach ($s in $sizes) {
+function New-Icon([int]$s, [System.Drawing.Rectangle]$crop) {
     $bmp = New-Object System.Drawing.Bitmap $s, $s, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
+    $g.InterpolationMode = 'HighQualityBicubic'
+    $g.PixelOffsetMode = 'HighQuality'
     $g.Clear([System.Drawing.Color]::Transparent)
-
-    $pad = [Math]::Max(0.5, $s * 0.03)
-    $body = New-RoundedRect $pad $pad ($s - 2 * $pad) ($s - 2 * $pad) ($s * 0.22)
-    $g.FillPath((New-Object System.Drawing.SolidBrush $bg), $body)
-
-    # Tre barre: la seconda in colore accento, le altre attenuate.
-    $barH = [Math]::Max(2.0, $s * 0.12)
-    $gap = $s * 0.085
-    $left = $s * 0.22
-    $total = 3 * $barH + 2 * $gap
-    $top = ($s - $total) / 2
-    $lengths = 0.56, 0.38, 0.47
-    for ($i = 0; $i -lt 3; $i++) {
-        $color = if ($i -eq 1) { $accentColor } else { $dim }
-        $w = $s * $lengths[$i]
-        $y = $top + $i * ($barH + $gap)
-        $bar = New-RoundedRect $left $y $w $barH ($barH / 2)
-        $g.FillPath((New-Object System.Drawing.SolidBrush $color), $bar)
-    }
+    $path = New-RoundedRect 0 0 $s $s ($s * 0.22)
+    $g.SetClip($path)
+    $g.DrawImage($src, (New-Object System.Drawing.Rectangle 0, 0, $s, $s), $crop, [System.Drawing.GraphicsUnit]::Pixel)
     $g.Dispose()
+    return $bmp
+}
+
+# Il quadrato più grande che sta nell'immagine, centrato: si vede tutto il logo.
+$side = [Math]::Min($src.Width, $src.Height)
+$full = New-Object System.Drawing.Rectangle ([int](($src.Width - $side) / 2)), ([int](($src.Height - $side) / 2)), $side, $side
+
+$sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
+$pngs = @()
+foreach ($s in $sizes) {
+    $bmp = New-Icon $s $full
     if ($s -eq 256) { $bmp.Save((Join-Path $PSScriptRoot "glance-256.png"), [System.Drawing.Imaging.ImageFormat]::Png) }
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
     $pngs += , @($s, $ms.ToArray())
     $bmp.Dispose()
 }
+# Logo grande per la finestra impostazioni.
+$big = New-Icon 512 $full
+$big.Save((Join-Path $PSScriptRoot "logo-512.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+$big.Dispose()
+$src.Dispose()
 
 # Impacchetta i PNG in un file .ico (voci PNG, supportate da Windows Vista in poi).
 $out = Join-Path $PSScriptRoot "glance.ico"

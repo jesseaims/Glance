@@ -127,7 +127,9 @@ pub struct Config {
     pub components: Vec<ComponentCfg>,
 }
 
-pub const ACCENT_DEFAULT: &str = "#5B8CFF";
+pub const ACCENT_DEFAULT: &str = "#8CA0BB";
+/// Accento predefinito delle versioni precedenti, sostituito da quello del logo.
+const ACCENT_OLD: &[&str] = &["#5B8CFF", "#7FD6B4"];
 pub const INTERVALS: [u32; 4] = [250, 500, 1000, 2000];
 
 impl Default for Config {
@@ -191,7 +193,7 @@ impl Config {
         if !INTERVALS.contains(&self.interval_ms) {
             self.interval_ms = 1000;
         }
-        if parse_hex(&self.accent).is_none() {
+        if parse_hex(&self.accent).is_none() || ACCENT_OLD.iter().any(|o| o.eq_ignore_ascii_case(&self.accent)) {
             self.accent = ACCENT_DEFAULT.to_string();
         }
     }

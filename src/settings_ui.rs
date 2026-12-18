@@ -64,6 +64,7 @@ pub fn run() {
         c.visible = true;
         st.snap = st.hub.poll(&c);
     }
+    ui.set_version(env!("CARGO_PKG_VERSION").into());
     refresh(&ui, &state.borrow());
     wire(&ui, &state);
     // Scheda iniziale (usata anche per i controlli visivi): --tab 0|1|2

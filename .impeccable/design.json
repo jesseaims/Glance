@@ -1,61 +1,434 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T23:30:00Z",
+  "generatedAt": "2026-12-18T23:59:00Z",
   "title": "Design System: Glance",
   "extensions": {
     "colorMeta": {
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#111214", "tonalRamp": ["#0B0C0E", "#111214", "#18191C", "#202125", "#2A2B30", "#3A3B40", "#5E5D5A", "#8E8D88"] },
-      "panel": { "role": "neutral", "displayName": "Panel", "canonical": "#18191C", "tonalRamp": ["#0B0C0E", "#111214", "#18191C", "#202125", "#2A2B30", "#3A3B40", "#5E5D5A", "#8E8D88"] },
-      "raise": { "role": "neutral", "displayName": "Raise", "canonical": "#202125", "tonalRamp": ["#0B0C0E", "#111214", "#18191C", "#202125", "#2A2B30", "#3A3B40", "#5E5D5A", "#8E8D88"] },
-      "hover": { "role": "neutral", "displayName": "Hover", "canonical": "#1C1D21", "tonalRamp": ["#0B0C0E", "#111214", "#1C1D21", "#202125", "#2A2B30", "#3A3B40", "#5E5D5A", "#8E8D88"] },
-      "line": { "role": "neutral", "displayName": "Line", "canonical": "#2A2B30", "tonalRamp": ["#111214", "#18191C", "#202125", "#2A2B30", "#3A3B40", "#5E5D5A", "#8E8D88", "#C4C2BC"] },
-      "line-strong": { "role": "neutral", "displayName": "Line Strong", "canonical": "#3A3B40", "tonalRamp": ["#111214", "#18191C", "#2A2B30", "#3A3B40", "#5E5D5A", "#8E8D88", "#C4C2BC", "#F1EFE9"] },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#F1EFE9", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#9A9893", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "mute": { "role": "neutral", "displayName": "Mute", "canonical": "#8E8D88", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#8E8D88", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "dim": { "role": "neutral", "displayName": "Dim", "canonical": "#5E5D5A", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#8E8D88", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "signal-blue": { "role": "primary", "displayName": "Signal Blue", "canonical": "#5B8CFF", "tonalRamp": ["#0E1C3D", "#1A3166", "#264A99", "#3866D6", "#5B8CFF", "#86A9FF", "#B3C9FF", "#E3EBFF"] },
-      "amber": { "role": "secondary", "displayName": "Threshold Amber", "canonical": "#F2B33D", "tonalRamp": ["#33230A", "#5C3F0F", "#8A5E10", "#B87A00", "#F2B33D", "#F6C86E", "#F9DCA0", "#FDF1D8"] },
-      "red": { "role": "secondary", "displayName": "Threshold Red", "canonical": "#FF5A4E", "tonalRamp": ["#3A0E0B", "#661A15", "#99261F", "#D63A2F", "#FF5A4E", "#FF867D", "#FFB3AD", "#FFE3E0"] },
-      "overlay-label": { "role": "neutral", "displayName": "Overlay Label", "canonical": "#B9B7B1", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#9A9893", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "overlay-unit": { "role": "neutral", "displayName": "Overlay Unit", "canonical": "#9A9893", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#9A9893", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "overlay-absent": { "role": "neutral", "displayName": "Overlay Absent", "canonical": "#7A7975", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#9A9893", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "light-label": { "role": "neutral", "displayName": "Light Label", "canonical": "#4A4946", "tonalRamp": ["#2A2925", "#4A4946", "#5E5D5A", "#7A7975", "#9A9893", "#B9B7B1", "#D8D6D0", "#F1EFE9"] },
-      "light-amber": { "role": "secondary", "displayName": "Threshold Amber (light theme)", "canonical": "#B87A00", "tonalRamp": ["#33230A", "#5C3F0F", "#8A5E10", "#B87A00", "#F2B33D", "#F6C86E", "#F9DCA0", "#FDF1D8"] },
-      "light-red": { "role": "secondary", "displayName": "Threshold Red (light theme)", "canonical": "#D63A2F", "tonalRamp": ["#3A0E0B", "#661A15", "#99261F", "#D63A2F", "#FF5A4E", "#FF867D", "#FFB3AD", "#FFE3E0"] }
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0B1019",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "bar": {
+        "role": "neutral",
+        "displayName": "Bar",
+        "canonical": "#0E1420",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#111826",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "raise": {
+        "role": "neutral",
+        "displayName": "Raise",
+        "canonical": "#151D2C",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "#121A27",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#212B3C",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line Strong",
+        "canonical": "#2E3A4F",
+        "tonalRamp": [
+          "#070B12",
+          "#0B1019",
+          "#111826",
+          "#151D2C",
+          "#212B3C",
+          "#2E3A4F",
+          "#5A6578",
+          "#93A0B4"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#F3E9DA",
+        "tonalRamp": [
+          "#2B2720",
+          "#4A4439",
+          "#6E675B",
+          "#948C7F",
+          "#B4ADA1",
+          "#C9C3B8",
+          "#DED6C9",
+          "#F3E9DA"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft",
+        "canonical": "#C9C3B8",
+        "tonalRamp": [
+          "#2B2720",
+          "#4A4439",
+          "#6E675B",
+          "#948C7F",
+          "#B4ADA1",
+          "#C9C3B8",
+          "#DED6C9",
+          "#F3E9DA"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "#93A0B4",
+        "tonalRamp": [
+          "#1A212C",
+          "#2E3A4F",
+          "#3A4558",
+          "#5A6578",
+          "#6F7A8C",
+          "#93A0B4",
+          "#B9C3D1",
+          "#E1E6EE"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim",
+        "canonical": "#5A6578",
+        "tonalRamp": [
+          "#1A212C",
+          "#2E3A4F",
+          "#3A4558",
+          "#5A6578",
+          "#6F7A8C",
+          "#93A0B4",
+          "#B9C3D1",
+          "#E1E6EE"
+        ]
+      },
+      "hair-blue": {
+        "role": "primary",
+        "displayName": "Hair Blue",
+        "canonical": "#8CA0BB",
+        "tonalRamp": [
+          "#1A222E",
+          "#2C394B",
+          "#43556E",
+          "#5E7392",
+          "#8CA0BB",
+          "#A9B6CC",
+          "#C6D0DE",
+          "#E6EBF2"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Threshold Amber",
+        "canonical": "#E2AB50",
+        "tonalRamp": [
+          "#33240C",
+          "#5A4014",
+          "#80591A",
+          "#A8741C",
+          "#E2AB50",
+          "#EAC07A",
+          "#F2D6A6",
+          "#FAEED8"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Threshold Red",
+        "canonical": "#D0503F",
+        "tonalRamp": [
+          "#350F0B",
+          "#5E1C15",
+          "#8A2A20",
+          "#B23A2E",
+          "#D0503F",
+          "#DD7A6D",
+          "#EAA8A0",
+          "#F7DDD9"
+        ]
+      },
+      "collar": {
+        "role": "tertiary",
+        "displayName": "Collar Red",
+        "canonical": "#8E2F27",
+        "tonalRamp": [
+          "#250C0A",
+          "#401512",
+          "#5E1F1A",
+          "#8E2F27",
+          "#A8473E",
+          "#C27269",
+          "#DBA39D",
+          "#F2D8D5"
+        ]
+      },
+      "overlay-label": {
+        "role": "neutral",
+        "displayName": "Overlay Label",
+        "canonical": "#C5BCAF",
+        "tonalRamp": [
+          "#2B2720",
+          "#4A4439",
+          "#6E675B",
+          "#948C7F",
+          "#B4ADA1",
+          "#C9C3B8",
+          "#DED6C9",
+          "#F3E9DA"
+        ]
+      },
+      "overlay-unit": {
+        "role": "neutral",
+        "displayName": "Overlay Unit",
+        "canonical": "#93A0B4",
+        "tonalRamp": [
+          "#1A212C",
+          "#2E3A4F",
+          "#3A4558",
+          "#5A6578",
+          "#6F7A8C",
+          "#93A0B4",
+          "#B9C3D1",
+          "#E1E6EE"
+        ]
+      },
+      "overlay-absent": {
+        "role": "neutral",
+        "displayName": "Overlay Absent",
+        "canonical": "#6F7A8C",
+        "tonalRamp": [
+          "#1A212C",
+          "#2E3A4F",
+          "#3A4558",
+          "#5A6578",
+          "#6F7A8C",
+          "#93A0B4",
+          "#B9C3D1",
+          "#E1E6EE"
+        ]
+      },
+      "light-label": {
+        "role": "neutral",
+        "displayName": "Light Label",
+        "canonical": "#3A4558",
+        "tonalRamp": [
+          "#1A212C",
+          "#2E3A4F",
+          "#3A4558",
+          "#5A6578",
+          "#6F7A8C",
+          "#93A0B4",
+          "#B9C3D1",
+          "#E1E6EE"
+        ]
+      },
+      "light-absent": {
+        "role": "neutral",
+        "displayName": "Light Absent",
+        "canonical": "#8A93A3",
+        "tonalRamp": [
+          "#1A212C",
+          "#2E3A4F",
+          "#3A4558",
+          "#5A6578",
+          "#6F7A8C",
+          "#93A0B4",
+          "#B9C3D1",
+          "#E1E6EE"
+        ]
+      },
+      "light-amber": {
+        "role": "secondary",
+        "displayName": "Threshold Amber (light theme)",
+        "canonical": "#A8741C",
+        "tonalRamp": [
+          "#33240C",
+          "#5A4014",
+          "#80591A",
+          "#A8741C",
+          "#E2AB50",
+          "#EAC07A",
+          "#F2D6A6",
+          "#FAEED8"
+        ]
+      },
+      "light-red": {
+        "role": "secondary",
+        "displayName": "Threshold Red (light theme)",
+        "canonical": "#B23A2E",
+        "tonalRamp": [
+          "#350F0B",
+          "#5E1C15",
+          "#8A2A20",
+          "#B23A2E",
+          "#D0503F",
+          "#DD7A6D",
+          "#EAA8A0",
+          "#F7DDD9"
+        ]
+      }
     },
     "typographyMeta": {
-      "overlay-value": { "displayName": "Overlay Value", "purpose": "The reading itself; 16px at scale 1.0, scaled 80-200% and by DPI, tabular figures." },
-      "overlay-label": { "displayName": "Overlay Label", "purpose": "Component name at the start of an overlay row." },
-      "overlay-unit": { "displayName": "Overlay Unit", "purpose": "Unit set 1.5px after its value, muted or in the threshold colour." },
-      "brand": { "displayName": "Brand", "purpose": "\"Glance\" in the settings top bar only." },
-      "title": { "displayName": "Title", "purpose": "Component name in a component row." },
-      "heading": { "displayName": "Heading", "purpose": "Section titles and numeric readouts beside sliders." },
-      "body": { "displayName": "Body", "purpose": "Setting labels, segments, buttons and tabs." },
-      "small": { "displayName": "Small", "purpose": "Hints, model lines and threshold labels." },
-      "chip": { "displayName": "Chip", "purpose": "Metric chip text." }
+      "overlay-value": {
+        "displayName": "Overlay Value",
+        "purpose": "The reading itself; 16px at scale 1.0, scaled 80-200% and by DPI, tabular figures."
+      },
+      "overlay-label": {
+        "displayName": "Overlay Label",
+        "purpose": "Component name at the start of an overlay row."
+      },
+      "overlay-unit": {
+        "displayName": "Overlay Unit",
+        "purpose": "Unit set 1.5px after its value, muted or in the threshold colour."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "\"Glance\" in the settings top bar only, after the 30px logo."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Component name in a component row."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section titles and numeric readouts beside sliders."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Setting labels, segments, buttons and tabs."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Hints, model lines and threshold labels."
+      },
+      "chip": {
+        "displayName": "Chip",
+        "purpose": "Metric chip text."
+      }
     },
     "shadows": [
-      { "name": "legibility", "value": "text drawn 1px below in rgba(0,0,0, 0.55 * (1 - opacity/0.35)), only when overlay background opacity < 0.35", "purpose": "Keeps overlay text readable on any game scene without a ground. The only shadow in the system." }
+      {
+        "name": "legibility",
+        "value": "text drawn 1px below in rgba(0,0,0, 0.55 * (1 - opacity/0.35)), only when overlay background opacity < 0.35",
+        "purpose": "Keeps overlay text readable on any game scene without a ground. The only shadow in the system."
+      }
     ],
     "motion": [
-      { "name": "state-fade", "value": "120ms linear", "purpose": "Background and border changes on buttons, segments, chips, rows, grid modules." },
-      { "name": "switch", "value": "150ms ease-out", "purpose": "Switch track colour and knob travel; preview row focus dimming." },
-      { "name": "overlay-snap", "value": "180ms ease-out", "purpose": "Preview overlay moving between grid modules." },
-      { "name": "thumb-press", "value": "100ms", "purpose": "Slider thumb growing from 14px to 16px while pressed." }
+      {
+        "name": "state-fade",
+        "value": "120ms linear",
+        "purpose": "Background and border changes on buttons, segments, chips, rows, grid modules."
+      },
+      {
+        "name": "switch",
+        "value": "150ms ease-out",
+        "purpose": "Switch track colour and knob travel; preview row focus dimming."
+      },
+      {
+        "name": "overlay-snap",
+        "value": "180ms ease-out",
+        "purpose": "Preview overlay moving between grid modules."
+      },
+      {
+        "name": "thumb-press",
+        "value": "100ms",
+        "purpose": "Slider thumb growing from 14px to 16px while pressed."
+      }
     ],
     "breakpoints": [
-      { "name": "settings-min", "value": "1080x700" },
-      { "name": "settings-preferred", "value": "1200x780" }
+      {
+        "name": "settings-min",
+        "value": "1080x700"
+      },
+      {
+        "name": "settings-preferred",
+        "value": "1200x780"
+      }
     ]
   },
   "components": [
     {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "56px bar on Bar with the 3px collar thread on top, logo and brand left, shortcut and overlay switch right.",
+      "html": "<header class=\"ds-top\"><span class=\"ds-top-logo\"></span><span class=\"ds-top-brand\">Glance</span><span class=\"ds-top-sp\"></span><span class=\"ds-top-hint\">Mostra/nascondi</span><kbd class=\"ds-top-key\" tabindex=\"0\">Ctrl+Shift+G</kbd></header>",
+      "css": ".ds-top { position: relative; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 28px; background: #0E1420; border-bottom: 1px solid #212B3C; font-family: Geist, sans-serif; } .ds-top::before { content: \"\"; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #8E2F27; } .ds-top-logo { width: 30px; height: 30px; border-radius: 6px; background: #151D2C; } .ds-top-brand { font-size: 17px; font-weight: 700; color: #F3E9DA; } .ds-top-sp { flex: 1; } .ds-top-hint { font-size: 13px; color: #93A0B4; } .ds-top-key { font-family: Geist, sans-serif; font-size: 12px; color: #F3E9DA; height: 24px; line-height: 22px; box-sizing: border-box; padding: 0 8px; border: 1px solid #212B3C; border-radius: 5px; } .ds-top-key:hover { border-color: #2E3A4F; } .ds-top-key:focus-visible { outline: 1.5px solid #8CA0BB; } .ds-top-key:active { background: #151D2C; }"
+    },
+    {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Default quiet action: outlined, transparent, Paper text.",
+      "description": "Default quiet action: outlined, transparent, Cream text.",
       "html": "<button class=\"ds-btn\">Installa PawnIO</button>",
-      "css": ".ds-btn { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; height: 32px; padding: 0 14px; border-radius: 7px; border: 1px solid #2A2B30; background: transparent; color: #F1EFE9; cursor: pointer; transition: background 120ms; } .ds-btn:hover { background: #1C1D21; } .ds-btn:active { background: #202125; } .ds-btn:focus-visible { outline: 1.5px solid #5B8CFF; outline-offset: 2px; }"
+      "css": ".ds-btn { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; height: 32px; padding: 0 14px; border-radius: 7px; border: 1px solid #212B3C; background: transparent; color: #F3E9DA; cursor: pointer; transition: background 120ms; } .ds-btn:hover { background: #121A27; } .ds-btn:active { background: #151D2C; } .ds-btn:focus-visible { outline: 1.5px solid #8CA0BB; outline-offset: 2px; }"
     },
     {
       "name": "Primary Button",
@@ -63,7 +436,7 @@
       "refersTo": "button-primary",
       "description": "Accent-filled action, used while capturing the shortcut.",
       "html": "<button class=\"ds-btn-primary\">Premi la combinazione…</button>",
-      "css": ".ds-btn-primary { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; height: 32px; padding: 0 14px; border-radius: 7px; border: none; background: #5B8CFF; color: #0B0C0E; cursor: pointer; transition: background 120ms; } .ds-btn-primary:hover { background: #6E99FF; } .ds-btn-primary:active { background: #4970CC; } .ds-btn-primary:focus-visible { outline: 1.5px solid #F1EFE9; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; height: 32px; padding: 0 14px; border-radius: 7px; border: none; background: #8CA0BB; color: #0B1019; cursor: pointer; transition: background 120ms; } .ds-btn-primary:hover { background: #97A9C2; } .ds-btn-primary:active { background: #70809A; } .ds-btn-primary:focus-visible { outline: 1.5px solid #F3E9DA; outline-offset: 2px; }"
     },
     {
       "name": "Segment",
@@ -71,15 +444,15 @@
       "refersTo": "segment",
       "description": "Single choice among a few options; current item raised.",
       "html": "<div class=\"ds-seg\"><button class=\"ds-seg-item ds-on\">Verticale</button><button class=\"ds-seg-item\">Orizzontale</button></div>",
-      "css": ".ds-seg { display: inline-flex; gap: 2px; padding: 2px; height: 32px; box-sizing: border-box; border: 1px solid #2A2B30; border-radius: 7px; background: #111214; } .ds-seg-item { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; padding: 0 12px; border: none; border-radius: 5px; background: transparent; color: #8E8D88; cursor: pointer; transition: background 120ms; } .ds-seg-item:hover { background: #1C1D21; } .ds-seg-item.ds-on { background: #202125; color: #F1EFE9; } .ds-seg-item:focus-visible { outline: 1.5px solid #5B8CFF; }"
+      "css": ".ds-seg { display: inline-flex; gap: 2px; padding: 2px; height: 32px; box-sizing: border-box; border: 1px solid #212B3C; border-radius: 7px; background: #0B1019; } .ds-seg-item { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; padding: 0 12px; border: none; border-radius: 5px; background: transparent; color: #93A0B4; cursor: pointer; transition: background 120ms; } .ds-seg-item:hover { background: #121A27; } .ds-seg-item.ds-on { background: #151D2C; color: #F3E9DA; } .ds-seg-item:focus-visible { outline: 1.5px solid #8CA0BB; }"
     },
     {
       "name": "Metric Chip",
       "kind": "chip",
       "refersTo": "chip",
       "description": "Toggles one metric; lit with accent only when its component is on.",
-      "html": "<div style=\"display:flex;gap:6px;background:#111214;padding:8px\"><button class=\"ds-chip ds-lit\">Uso</button><button class=\"ds-chip ds-neutral\">Temp</button><button class=\"ds-chip\">VRAM</button><button class=\"ds-chip ds-na\">Watt · serve PawnIO</button></div>",
-      "css": ".ds-chip { font-family: Geist, sans-serif; font-size: 12px; font-weight: 500; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #2A2B30; background: transparent; color: #8E8D88; cursor: pointer; transition: background 120ms, border-color 120ms; } .ds-chip:hover { border-color: #3A3B40; } .ds-chip.ds-lit { background: rgba(91,140,255,0.14); border-color: rgba(91,140,255,0.55); color: #F1EFE9; } .ds-chip.ds-neutral { background: rgba(255,255,255,0.04); color: #C4C2BC; } .ds-chip.ds-na { color: #5E5D5A; } .ds-chip:focus-visible { outline: 1.5px solid #5B8CFF; outline-offset: 1px; }"
+      "html": "<div style=\"display:flex;gap:6px;background:#0B1019;padding:8px\"><button class=\"ds-chip ds-lit\">Uso</button><button class=\"ds-chip ds-neutral\">Temp</button><button class=\"ds-chip\">VRAM</button><button class=\"ds-chip ds-na\">Watt · serve PawnIO</button></div>",
+      "css": ".ds-chip { font-family: Geist, sans-serif; font-size: 12px; font-weight: 500; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #212B3C; background: transparent; color: #93A0B4; cursor: pointer; transition: background 120ms, border-color 120ms; } .ds-chip:hover { border-color: #2E3A4F; } .ds-chip.ds-lit { background: rgba(140,160,187,0.14); border-color: rgba(140,160,187,0.55); color: #F3E9DA; } .ds-chip.ds-neutral { background: rgba(243,233,218,0.04); color: #C9C3B8; } .ds-chip.ds-na { color: #5A6578; } .ds-chip:focus-visible { outline: 1.5px solid #8CA0BB; outline-offset: 1px; }"
     },
     {
       "name": "Switch",
@@ -87,7 +460,7 @@
       "refersTo": "switch-on",
       "description": "On/off for a component, the overlay, and autostart.",
       "html": "<button class=\"ds-switch ds-on\" role=\"switch\" aria-checked=\"true\"><span></span></button> <button class=\"ds-switch\" role=\"switch\" aria-checked=\"false\"><span></span></button>",
-      "css": ".ds-switch { position: relative; width: 36px; height: 20px; border-radius: 10px; border: none; padding: 0; background: #3A3B40; cursor: pointer; transition: background 150ms ease-out; } .ds-switch span { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 7px; background: #9A9994; transition: left 150ms ease-out; } .ds-switch.ds-on { background: #5B8CFF; } .ds-switch.ds-on span { left: 19px; background: #FFFFFF; } .ds-switch:focus-visible { outline: 1.5px solid #5B8CFF; outline-offset: 2px; }"
+      "css": ".ds-switch { position: relative; width: 36px; height: 20px; border-radius: 10px; border: none; padding: 0; background: #253044; cursor: pointer; transition: background 150ms ease-out; } .ds-switch span { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 7px; background: #93A0B4; transition: left 150ms ease-out; } .ds-switch.ds-on { background: #8CA0BB; } .ds-switch.ds-on span { left: 19px; background: #0B1019; } .ds-switch:focus-visible { outline: 1.5px solid #8CA0BB; outline-offset: 2px; }"
     },
     {
       "name": "Tabs",
@@ -95,7 +468,7 @@
       "refersTo": "",
       "description": "Three text tabs with an accent underline on the current one.",
       "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-on\">Componenti</a><a class=\"ds-tab\">Aspetto</a><a class=\"ds-tab\">Sistema</a></nav>",
-      "css": ".ds-tabs { display: flex; gap: 24px; height: 40px; align-items: flex-end; border-bottom: 1px solid #2A2B30; background: #111214; } .ds-tab { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; color: #8E8D88; padding-bottom: 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; } .ds-tab:hover { color: #C4C2BC; } .ds-tab.ds-on { color: #F1EFE9; border-bottom-color: #5B8CFF; } .ds-tab:focus-visible { outline: 1.5px solid #5B8CFF; }"
+      "css": ".ds-tabs { display: flex; gap: 24px; height: 40px; align-items: flex-end; border-bottom: 1px solid #212B3C; background: #0B1019; } .ds-tab { font-family: Geist, sans-serif; font-size: 13px; font-weight: 500; color: #93A0B4; padding-bottom: 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; } .ds-tab:hover { color: #C9C3B8; } .ds-tab.ds-on { color: #F3E9DA; border-bottom-color: #8CA0BB; } .ds-tab:focus-visible { outline: 1.5px solid #8CA0BB; }"
     },
     {
       "name": "Field",
@@ -103,7 +476,7 @@
       "refersTo": "field",
       "description": "Single-line text input for renaming a component.",
       "html": "<input class=\"ds-field\" value=\"GPU\">",
-      "css": ".ds-field { font-family: Geist, sans-serif; font-size: 13px; height: 30px; box-sizing: border-box; padding: 0 10px; width: 120px; border-radius: 6px; border: 1px solid #2A2B30; background: #111214; color: #F1EFE9; outline: none; } .ds-field:hover { border-color: #3A3B40; } .ds-field:focus, .ds-field:focus-visible { border-color: #5B8CFF; } .ds-field::selection { background: rgba(91,140,255,0.4); }"
+      "css": ".ds-field { font-family: Geist, sans-serif; font-size: 13px; height: 30px; box-sizing: border-box; padding: 0 10px; width: 120px; border-radius: 6px; border: 1px solid #212B3C; background: #0B1019; color: #F3E9DA; outline: none; } .ds-field:hover { border-color: #2E3A4F; } .ds-field:focus, .ds-field:focus-visible { border-color: #8CA0BB; } .ds-field::selection { background: rgba(140,160,187,0.4); }"
     },
     {
       "name": "Stepper",
@@ -111,7 +484,7 @@
       "refersTo": "stepper",
       "description": "Integer value with minus and plus targets: thresholds and margin.",
       "html": "<div class=\"ds-step\"><button>−</button><span>75 °C</span><button>+</button></div>",
-      "css": ".ds-step { display: inline-flex; align-items: center; height: 28px; border: 1px solid #2A2B30; border-radius: 6px; background: #111214; font-family: Geist, sans-serif; } .ds-step button { width: 26px; height: 100%; border: none; background: transparent; color: #8E8D88; font-size: 14px; cursor: pointer; } .ds-step button:hover { color: #F1EFE9; } .ds-step button:active { color: #5B8CFF; } .ds-step button:focus-visible { outline: 1.5px solid #5B8CFF; } .ds-step span { min-width: 48px; text-align: center; font-size: 12px; font-weight: 600; color: #F1EFE9; font-variant-numeric: tabular-nums; }"
+      "css": ".ds-step { display: inline-flex; align-items: center; height: 28px; border: 1px solid #212B3C; border-radius: 6px; background: #0B1019; font-family: Geist, sans-serif; } .ds-step button { width: 26px; height: 100%; border: none; background: transparent; color: #93A0B4; font-size: 14px; cursor: pointer; } .ds-step button:hover { color: #F3E9DA; } .ds-step button:active { color: #8CA0BB; } .ds-step button:focus-visible { outline: 1.5px solid #8CA0BB; } .ds-step span { min-width: 48px; text-align: center; font-size: 12px; font-weight: 600; color: #F3E9DA; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Overlay Readout",
@@ -119,44 +492,83 @@
       "refersTo": "overlay-panel",
       "description": "Signature: the in-game overlay, values ranked by scale and weight, threshold colour, exact usage bar, and \"—\" for missing data.",
       "html": "<div class=\"ds-ov\"><div class=\"ds-ov-row\"><span class=\"ds-ov-l\">CPU</span><span class=\"ds-ov-c\"><b>14</b><i>%</i></span><span class=\"ds-ov-c ds-abs\"><b>—</b></span></div><div class=\"ds-ov-bar\" style=\"width:14%\"></div><div class=\"ds-ov-row\"><span class=\"ds-ov-l\">GPU</span><span class=\"ds-ov-c\"><b>97</b><i>%</i></span><span class=\"ds-ov-c ds-warn\"><b>78</b><i>°</i></span></div><div class=\"ds-ov-bar\" style=\"width:97%\"></div><div class=\"ds-ov-row\"><span class=\"ds-ov-l\">NVMe</span><span class=\"ds-ov-c\"><b>3</b><i>%</i></span><span class=\"ds-ov-c ds-crit\"><b>86</b><i>°</i></span></div><div class=\"ds-ov-bar\" style=\"width:3%\"></div></div>",
-      "css": ".ds-ov { display: inline-block; font-family: Geist, sans-serif; background: rgba(17,18,20,0.55); border-radius: 7px; padding: 9px 12px 6px; outline: none; } .ds-ov:hover { background: rgba(17,18,20,0.7); } .ds-ov:focus-visible { outline: 1.5px dashed #5B8CFF; outline-offset: 2.5px; } .ds-ov:active { outline: 1.5px dashed #5B8CFF; } .ds-ov-row { display: grid; grid-template-columns: 34px 44px 40px; column-gap: 12px; align-items: baseline; } .ds-ov-l { font-size: 11px; font-weight: 500; color: #B9B7B1; } .ds-ov-c { text-align: right; font-variant-numeric: tabular-nums; } .ds-ov-c b { font-size: 16px; font-weight: 600; color: #F1EFE9; } .ds-ov-c i { font-style: normal; font-size: 10.5px; font-weight: 500; color: #9A9893; margin-left: 1.5px; } .ds-ov-c.ds-warn b, .ds-ov-c.ds-warn i { color: #F2B33D; } .ds-ov-c.ds-crit b, .ds-ov-c.ds-crit i { color: #FF5A4E; } .ds-ov-c.ds-abs b { color: #7A7975; } .ds-ov-bar { height: 1.5px; margin: 1px 0 3px; background: rgba(91,140,255,0.75); }"
+      "css": ".ds-ov { display: inline-block; font-family: Geist, sans-serif; background: rgba(11,16,25,0.55); border-radius: 7px; padding: 9px 12px 6px; outline: none; } .ds-ov:hover { background: rgba(11,16,25,0.7); } .ds-ov:focus-visible { outline: 1.5px dashed #8CA0BB; outline-offset: 2.5px; } .ds-ov:active { outline: 1.5px dashed #8CA0BB; } .ds-ov-row { display: grid; grid-template-columns: 34px 44px 40px; column-gap: 12px; align-items: baseline; } .ds-ov-l { font-size: 11px; font-weight: 500; color: #C5BCAF; } .ds-ov-c { text-align: right; font-variant-numeric: tabular-nums; } .ds-ov-c b { font-size: 16px; font-weight: 600; color: #F3E9DA; } .ds-ov-c i { font-style: normal; font-size: 10.5px; font-weight: 500; color: #93A0B4; margin-left: 1.5px; } .ds-ov-c.ds-warn b, .ds-ov-c.ds-warn i { color: #E2AB50; } .ds-ov-c.ds-crit b, .ds-ov-c.ds-crit i { color: #D0503F; } .ds-ov-c.ds-abs b { color: #6F7A8C; } .ds-ov-bar { height: 1.5px; margin: 1px 0 3px; background: rgba(140,160,187,0.75); }"
     },
     {
       "name": "Component Row",
       "kind": "card",
       "refersTo": "component-row-selected",
-      "description": "One row per component: switch, name and model, metric chips; raised when selected.",
+      "description": "One row per component: switch, name and model, metric chips; raised with the collar thread when selected.",
       "html": "<div class=\"ds-row ds-sel\"><span class=\"ds-row-sw\"></span><div><div class=\"ds-row-t\">GPU</div><div class=\"ds-row-m\">NVIDIA GeForce RTX 3060 Ti</div></div><div class=\"ds-row-chips\"><span>Uso</span><span>Temp</span></div></div>",
-      "css": ".ds-row { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border-radius: 8px; background: transparent; font-family: Geist, sans-serif; cursor: pointer; transition: background 120ms; } .ds-row:hover { background: #1C1D21; } .ds-row:active, .ds-row.ds-sel { background: #202125; } .ds-row:focus-visible { outline: 1.5px solid #5B8CFF; } .ds-row-sw { width: 36px; height: 20px; border-radius: 10px; background: #5B8CFF; flex: none; } .ds-row-t { font-size: 14px; font-weight: 600; color: #F1EFE9; } .ds-row-m { font-size: 12px; color: #8E8D88; margin-top: 2px; } .ds-row-chips { margin-left: auto; display: flex; gap: 6px; } .ds-row-chips span { font-size: 12px; font-weight: 500; height: 28px; line-height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(91,140,255,0.55); background: rgba(91,140,255,0.14); color: #F1EFE9; }"
+      "css": ".ds-row { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border-radius: 8px; background: transparent; font-family: Geist, sans-serif; cursor: pointer; transition: background 120ms; } .ds-row:hover { background: #121A27; } .ds-row:active, .ds-row.ds-sel { background: #151D2C; } .ds-row:focus-visible { outline: 1.5px solid #8CA0BB; } .ds-row-sw { width: 36px; height: 20px; border-radius: 10px; background: #8CA0BB; flex: none; } .ds-row-t { font-size: 14px; font-weight: 600; color: #F3E9DA; } .ds-row-m { font-size: 12px; color: #93A0B4; margin-top: 2px; } .ds-row-chips { margin-left: auto; display: flex; gap: 6px; } .ds-row-chips span { font-size: 12px; font-weight: 500; height: 28px; line-height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(140,160,187,0.55); background: rgba(140,160,187,0.14); color: #F3E9DA; } .ds-row.ds-sel::before { content: \"\"; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: #8E2F27; }"
     }
   ],
   "narrative": {
     "northStar": "The Number as Manifesto",
-    "overview": "Glance sets every reading like a poster of the International Typographic Style: large tabular numerals, small labels, a rigorous modular grid, and colour only when it means something. The overlay sits in a corner of a game and must be read in under a second, so it carries no frames, icons or ornaments; hierarchy comes from Geist scale and weight alone. The settings window is the same world at desk distance: one plain ink sheet, flat panels separated by hairlines, and a live preview of the monitor that mirrors the real overlay cell for cell.\n\nThe direction (\"Manifesto svizzero\") rejects the neon HUD and gamer-dashboard look, walls of boxed numbers, and any decoration that competes with the data. The signature is the monitor drawn as a dashed 3×3 modular grid, in which the overlay snaps from module to module, both in the settings preview and on the real screen in move mode.",
+    "overview": "Glance sets every reading like a poster of the International Typographic Style: large tabular numerals, small labels, a rigorous modular grid, and colour only when it means something. The overlay sits in a corner of a game and must be read in under a second, so it carries no frames, icons or ornaments; hierarchy comes from Geist scale and weight alone. The settings window is the same world at desk distance: one night-navy sheet, flat panels separated by hairlines, cream type, and a live preview of the monitor that mirrors the real overlay cell for cell.\n\nThe palette comes from the logo (the app icon, also shown beside the brand in the settings top bar): the night-blue ground, the cream of the face, the blue-grey of the hair as the accent, and the red of the collar as a single thread. The direction (\"Notte e crema\", a re-colouring of the earlier \"Manifesto svizzero\" structure) rejects the neon HUD and gamer-dashboard look, walls of boxed numbers, and any decoration that competes with the data. The signature is the monitor drawn as a dashed 3×3 modular grid, in which the overlay snaps from module to module, both in the settings preview and on the real screen in move mode.",
     "keyCharacteristics": [
       "One neutral grotesque (Geist, embedded) for everything; tabular figures on overlay values.",
-      "Plain ink ground, flat panels, 6–8 px radii, no decorative shadows.",
+      "Night-navy ground, cream type, flat panels, 6–8 px radii, no decorative shadows.",
       "Three meaningful colours only: accent (choice, selection, usage), amber (warning threshold), red (critical threshold).",
+      "One brand thread: the collar red, as a 3px line along the top of the window and a 2px line on the selected component row, never carrying state.",
       "Units smaller and muted beside their values; missing data is \"—\".",
       "A dashed 3×3 grid is the only structural ornament."
     ],
     "rules": [
-      { "name": "The One Meaning Rule", "body": "Accent means choice, selection and usage; amber means the warning threshold; red means the critical threshold. No colour is used for decoration, and no colour carries two meanings.", "section": "colors" },
-      { "name": "The Neutral When Off Rule", "body": "A component that is switched off shows its chips neutral: no accent fill or border, state readable only from text brightness (#C4C2BC for an on metric of an off component).", "section": "colors" },
-      { "name": "The Accent Is Not Ink Rule", "body": "The accent palette never contains a colour equal or close to the text colour; the off-white accent was removed so that a selected state can never read as plain text.", "section": "colors" },
-      { "name": "The Scale and Weight Rule", "body": "Hierarchy comes from Geist size and weight alone: no boxes, icons, rules or colour to rank information. Units are always smaller and more muted than their values.", "section": "typography" },
-      { "name": "The Fixed Column Rule", "body": "Overlay columns are measured from the widest possible sample (\"100 %\", \"5.00 GHz\", \"88.8 GB\", \"888 W\", \"8888 rpm\") so numbers never shift width between refreshes.", "section": "typography" },
-      { "name": "The Whole Pixel Rule", "body": "Overlay geometry (paddings, baselines, column edges, bar origins, dividers) is snapped to whole device pixels; grid lines sit on half-pixel centres so 1px strokes stay crisp.", "section": "layout" },
-      { "name": "The Exact Bar Rule", "body": "A usage bar is exactly as long as its percentage of the row width (1.5px tall, never less than 1px), with no track behind it.", "section": "layout" },
-      { "name": "The Flat Panel Rule", "body": "Panels are separated by hairlines and tonal steps, never by shadows or glows.", "section": "elevation" }
+      {
+        "name": "The One Meaning Rule",
+        "body": "Accent means choice, selection and usage; amber means the warning threshold; red means the critical threshold. No colour carries two meanings, and only the collar thread is allowed to be ornamental.",
+        "section": "colors"
+      },
+      {
+        "name": "The Collar Thread Rule",
+        "body": "Collar red (#8E2F27) appears only as a thin line: 3px along the top edge of the settings window and 2px on the left of the selected component row. It never fills a surface, never colours text, never appears in the overlay, and never carries state; warnings and errors are amber and Threshold Red, not the collar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral When Off Rule",
+        "body": "A component that is switched off shows its chips neutral: no accent fill or border, state readable only from text brightness (Soft #C9C3B8 for an on metric of an off component).",
+        "section": "colors"
+      },
+      {
+        "name": "The Accent Is Not Ink Rule",
+        "body": "The accent palette never contains a colour equal or close to the text colour; the off-white accent was removed so that a selected state can never read as plain text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale and Weight Rule",
+        "body": "Hierarchy comes from Geist size and weight alone: no boxes, icons, rules or colour to rank information. Units are always smaller and more muted than their values.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Column Rule",
+        "body": "Overlay columns are measured from the widest possible sample (\"100 %\", \"5.00 GHz\", \"88.8 GB\", \"888 W\", \"8888 rpm\") so numbers never shift width between refreshes.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Pixel Rule",
+        "body": "Overlay geometry (paddings, baselines, column edges, bar origins, dividers) is snapped to whole device pixels; grid lines sit on half-pixel centres so 1px strokes stay crisp.",
+        "section": "layout"
+      },
+      {
+        "name": "The Exact Bar Rule",
+        "body": "A usage bar is exactly as long as its percentage of the row width (1.5px tall, never less than 1px), with no track behind it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "Panels are separated by hairlines and tonal steps, never by shadows or glows.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do use the accent (#5B8CFF by default) only for choice, selection and usage bars.",
-      "Do colour a temperature amber (#F2B33D) at its warning threshold and red (#FF5A4E) at its critical threshold, value and unit together.",
+      "Do use the accent (#8CA0BB by default) only for choice, selection and usage bars.",
+      "Do colour a temperature amber (#E2AB50) at its warning threshold and red (#D0503F) at its critical threshold, value and unit together.",
       "Do show missing data as \"—\" in the absent tone, never a stale or invented value.",
       "Do build hierarchy from Geist size and weight, with tabular figures and smaller, muted units.",
       "Do keep usage bars exactly as long as the percentage, and snap overlay geometry to whole pixels.",
-      "Do keep panels flat on Ink (#111214) with 6–8px radii and 1px Line (#2A2B30) borders.",
+      "Do keep panels flat on Ink (#0B1019) with 6–8px radii and 1px Line (#212B3C) borders.",
+      "Do keep the collar red (#8E2F27) to its two threads: 3px across the top of the window, 2px on the selected row.",
       "Do draw the monitor as a dashed 3×3 modular grid wherever placement is chosen.",
       "Do feed the settings preview from the same row model as the overlay so the two never diverge."
     ],
@@ -164,8 +576,9 @@
       "Don't use neon HUD styling, glows, frames, icons or boxed numbers in the overlay.",
       "Don't add decorative shadows; the only shadow is the legibility shadow under overlay text below 35% background opacity.",
       "Don't light chips or controls with the accent when their component is switched off.",
-      "Don't add an accent option equal or close to the text colour (#F1EFE9).",
+      "Don't add an accent option equal or close to the text colour (#F3E9DA).",
       "Don't give a colour a second meaning, or use amber and red for anything decorative.",
+      "Don't use the collar red for state, warnings, fills, text or anything in the overlay.",
       "Don't introduce a second typeface."
     ]
   }

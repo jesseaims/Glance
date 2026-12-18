@@ -369,7 +369,7 @@ impl GridWindow {
             }
             rt.BeginDraw();
             rt.Clear(Some(&color(Rgba(0.0, 0.0, 0.0, 0.12))));
-            let line = rt.CreateSolidColorBrush(&color(Rgba(0.945, 0.937, 0.914, 0.35)), None).ok();
+            let line = rt.CreateSolidColorBrush(&color(Rgba(0.953, 0.914, 0.855, 0.35)), None).ok();
             let dot = rt.CreateSolidColorBrush(&color(pal.accent), None).ok();
             let props = D2D1_STROKE_STYLE_PROPERTIES { dashStyle: D2D1_DASH_STYLE_DASH, ..Default::default() };
             let stroke = gfx.d2d.CreateStrokeStyle(&props, None).ok();
@@ -408,11 +408,11 @@ impl GridWindow {
                 let x = ((w as f32 - t.width) / 2.0).round();
                 let y = ((h as f32 - t.height) / 2.0).round();
                 let pill = D2D_RECT_F { left: x - px, top: y - py, right: x + t.width + px, bottom: y + t.height + py };
-                if let Ok(bg) = rt.CreateSolidColorBrush(&color(Rgba(0.067, 0.071, 0.078, 0.92)), None) {
+                if let Ok(bg) = rt.CreateSolidColorBrush(&color(Rgba(0.043, 0.063, 0.098, 0.92)), None) {
                     let r = 8.0 * s;
                     rt.FillRoundedRectangle(&D2D1_ROUNDED_RECT { rect: pill, radiusX: r, radiusY: r }, &bg);
                 }
-                if let Ok(fg) = rt.CreateSolidColorBrush(&color(Rgba(0.945, 0.937, 0.914, 1.0)), None) {
+                if let Ok(fg) = rt.CreateSolidColorBrush(&color(Rgba(0.953, 0.914, 0.855, 1.0)), None) {
                     rt.DrawTextLayout(pt(x, y), &t.layout, &fg, D2D1_DRAW_TEXT_OPTIONS_NONE);
                 }
             }

@@ -155,6 +155,28 @@ pub fn run(args: &[String]) {
     shared.wake.notify_all();
     let _ = worker.join();
     tray::remove(host);
+    // "Esci" chiude tutto Glance, anche la finestra impostazioni (è un processo a parte).
+    let child = APP.with(|a| a.borrow_mut().as_mut().and_then(|app| app.settings.take()));
+    close_settings(child);
+}
+
+/// Chiude la finestra impostazioni con garbo; se entro un secondo non è uscita, termina il suo processo.
+fn close_settings(child: Option<Child>) {
+    let t = win::wide(SETTINGS_TITLE);
+    unsafe {
+        if let Ok(h) = FindWindowW(PCWSTR::null(), PCWSTR(t.as_ptr())) {
+            let _ = PostMessageW(Some(h), WM_CLOSE, WPARAM(0), LPARAM(0));
+        }
+    }
+    if let Some(mut c) = child {
+        for _ in 0..20 {
+            if c.try_wait().ok().flatten().is_some() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let _ = c.kill();
+    }
 }
 
 fn sensor_loop(shared: Arc<Shared>, hw: Hardware, host: HWND) {

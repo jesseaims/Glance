@@ -47,7 +47,8 @@ pub fn add(hwnd: HWND) {
     let mut nid = data(hwnd);
     nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP;
     nid.uCallbackMessage = WM_TRAY;
-    nid.hIcon = app_icon(16);
+    // La misura delle icone piccole per lo schermo attuale (16 px a 100%, 24 a 150%...).
+    nid.hIcon = app_icon(unsafe { windows::Win32::UI::WindowsAndMessaging::GetSystemMetrics(windows::Win32::UI::WindowsAndMessaging::SM_CXSMICON) });
     let tip = win::wide("Glance");
     nid.szTip[..tip.len()].copy_from_slice(&tip);
     unsafe {
