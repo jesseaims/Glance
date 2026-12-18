@@ -1,0 +1,969 @@
+// Finestra impostazioni di Glance. Direzione: "Manifesto svizzero"
+// (inchiostro scuro, grottesco neutro, un solo colore segnale, griglia modulare).
+
+import "../assets/fonts/Geist-Latin.ttf";
+
+export global Pal {
+    out property <color> ink: #111214;
+    out property <color> panel: #18191C;
+    out property <color> raise: #202125;
+    out property <color> hover: #1C1D21;
+    out property <color> line: #2A2B30;
+    out property <color> text: #F1EFE9;
+    out property <color> mute: #8E8D88;
+    out property <color> dim: #5E5D5A;
+    out property <color> warn: #F2B33D;
+    out property <color> crit: #FF5A4E;
+    in-out property <color> accent: #5B8CFF;
+}
+
+export struct MetricItem {
+    key: string,
+    name: string,
+    on: bool,
+    // false = serve PawnIO per avere il dato
+    available: bool,
+}
+
+export struct ComponentItem {
+    id: string,
+    label: string,
+    model: string,
+    detail: string,
+    enabled: bool,
+    metrics: [MetricItem],
+    has-temp: bool,
+    warn: int,
+    crit: int,
+}
+
+export struct PreviewCell {
+    present: bool,
+    value: string,
+    unit: string,
+    // 0 normale, 1 avviso, 2 critico, 3 assente
+    state: int,
+}
+
+export struct PreviewRow {
+    id: string,
+    label: string,
+    cells: [PreviewCell],
+    usage: float,
+    has-usage: bool,
+}
+
+export struct MonitorItem {
+    name: string,
+    aspect: float,
+}
+
+// ---------- controlli di base ----------
+
+component Switch inherits Rectangle {
+    in property <bool> on;
+    callback toggled(bool);
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: root.on ? Pal.accent : #3A3B40;
+    animate background { duration: 150ms; easing: ease-out; }
+    knob := Rectangle {
+        width: 14px;
+        height: 14px;
+        y: 3px;
+        x: root.on ? parent.width - self.width - 3px : 3px;
+        border-radius: 7px;
+        background: root.on ? #FFFFFF : #9A9994;
+        animate x { duration: 150ms; easing: ease-out; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.on); }
+    }
+}
+
+component Segment inherits Rectangle {
+    in property <[string]> items;
+    in property <int> current;
+    callback select(int);
+    height: 32px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: Pal.line;
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        for it[i] in root.items: Rectangle {
+            border-radius: 5px;
+            background: i == root.current ? Pal.raise : ta.has-hover ? Pal.hover : transparent;
+            animate background { duration: 120ms; }
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                Text {
+                    text: it;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    color: i == root.current ? Pal.text : Pal.mute;
+                    font-size: 13px;
+                    font-weight: 500;
+                }
+            }
+            ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.select(i); }
+            }
+        }
+    }
+}
+
+component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    callback clicked();
+    height: 32px;
+    border-radius: 7px;
+    border-width: root.primary ? 0px : 1px;
+    border-color: Pal.line;
+    background: root.primary ? (ta.pressed ? Pal.accent.darker(20%) : ta.has-hover ? Pal.accent.brighter(8%) : Pal.accent)
+        : (ta.pressed ? Pal.raise : ta.has-hover ? Pal.hover : transparent);
+    animate background { duration: 120ms; }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: root.primary ? #0B0C0E : Pal.text;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    in property <bool> available: true;
+    // Componente spento: niente accento, lo stato resta leggibile dalla luminosità del testo.
+    in property <bool> muted;
+    callback toggled(bool);
+    height: 28px;
+    border-radius: 6px;
+    border-width: 1px;
+    property <bool> lit: root.on && root.available && !root.muted;
+    border-color: root.lit ? Pal.accent.with-alpha(0.55) : ta.has-hover ? #3A3B40 : Pal.line;
+    background: root.lit ? Pal.accent.with-alpha(0.14) : root.on ? #FFFFFF.with-alpha(0.04) : transparent;
+    animate background, border-color { duration: 120ms; }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        Text {
+            text: root.available ? root.text : root.text + " · serve PawnIO";
+            vertical-alignment: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: root.lit ? Pal.text : root.muted && root.on && root.available ? #C4C2BC : root.available ? Pal.mute : root.on ? Pal.mute : Pal.dim;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.toggled(!root.on); }
+    }
+}
+
+component Slider inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 1;
+    in property <float> step: 0.01;
+    in-out property <float> value;
+    callback changed(float);
+    height: 24px;
+    property <float> ratio: (root.value - root.minimum) / (root.maximum - root.minimum);
+    function set-from(px: length) {
+        let raw = root.minimum + max(0, min(1, (px - 7px) / (root.width - 14px))) * (root.maximum - root.minimum);
+        let snapped = round(raw / root.step) * root.step;
+        if (snapped != root.value) {
+            root.value = snapped;
+            root.changed(snapped);
+        }
+    }
+    Rectangle {
+        y: (parent.height - 4px) / 2;
+        height: 4px;
+        border-radius: 2px;
+        background: Pal.line;
+    }
+    Rectangle {
+        x: 0;
+        y: (parent.height - 4px) / 2;
+        height: 4px;
+        width: 7px + root.ratio * (parent.width - 14px);
+        border-radius: 2px;
+        background: Pal.accent;
+    }
+    Rectangle {
+        width: ta.pressed ? 16px : 14px;
+        height: self.width;
+        border-radius: self.width / 2;
+        x: 7px + root.ratio * (parent.width - 14px) - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        background: Pal.text;
+        animate width { duration: 100ms; }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) { root.set-from(self.mouse-x); }
+        }
+        moved => { root.set-from(self.mouse-x); }
+    }
+}
+
+component Stepper inherits Rectangle {
+    in property <int> value;
+    in property <string> unit: " °C";
+    in property <int> step: 1;
+    callback changed(int);
+    height: 28px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Pal.line;
+    HorizontalLayout {
+        Rectangle {
+            width: 26px;
+            Text { text: "−"; color: minus.has-hover ? Pal.text : Pal.mute; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+            minus := TouchArea { mouse-cursor: pointer; clicked => { root.changed(root.value - root.step); } }
+        }
+        Text {
+            text: root.value + root.unit;
+            min-width: 48px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: Pal.text;
+        }
+        Rectangle {
+            width: 26px;
+            Text { text: "+"; color: plus.has-hover ? Pal.text : Pal.mute; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+            plus := TouchArea { mouse-cursor: pointer; clicked => { root.changed(root.value + root.step); } }
+        }
+    }
+}
+
+component Field inherits Rectangle {
+    in-out property <string> text;
+    callback edited(string);
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: input.has-focus ? Pal.accent : Pal.line;
+    background: Pal.ink;
+    input := TextInput {
+        x: 10px;
+        width: parent.width - 20px;
+        text <=> root.text;
+        color: Pal.text;
+        font-size: 13px;
+        vertical-alignment: center;
+        single-line: true;
+        selection-background-color: Pal.accent.with-alpha(0.4);
+        edited => { root.edited(self.text); }
+    }
+}
+
+component Label inherits Text {
+    color: Pal.mute;
+    font-size: 13px;
+    vertical-alignment: center;
+}
+
+component SectionTitle inherits Text {
+    color: Pal.text;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+component Tabs inherits Rectangle {
+    in property <[string]> items;
+    in-out property <int> current;
+    height: 40px;
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Pal.line;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 24px;
+        for it[i] in root.items: Rectangle {
+            HorizontalLayout {
+                padding-bottom: 12px;
+                Text {
+                    text: it;
+                    font-size: 13px;
+                    font-weight: 500;
+                    vertical-alignment: bottom;
+                    color: i == root.current ? Pal.text : tta.has-hover ? #C4C2BC : Pal.mute;
+                }
+            }
+            Rectangle {
+                y: parent.height - 2px;
+                height: 2px;
+                background: i == root.current ? Pal.accent : transparent;
+            }
+            tta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.current = i; }
+            }
+        }
+    }
+}
+
+// ---------- anteprima dell'overlay ----------
+
+component PreviewOverlay inherits Rectangle {
+    in property <[PreviewRow]> rows;
+    in property <[bool]> cols;
+    in property <bool> horizontal;
+    in property <float> bg-opacity;
+    in property <bool> light;
+    in property <float> scale: 1;
+    in property <string> focus-id;
+    property <length> vs: 13px * root.scale;
+    property <length> ls: 9px * root.scale;
+    property <color> fg: root.light ? #111214 : #F1EFE9;
+    property <color> lab: root.light ? #4A4946 : #B9B7B1;
+    property <color> absent: root.light ? #9A9893 : #7A7975;
+    property <color> unit-c: root.light ? #5E5D5A : #9A9893;
+    // Stesse proporzioni dell'overlay vero (valore 16, unità 10.5).
+    property <length> us: root.vs * 10.5 / 16;
+    background: (root.light ? #F1EFE9 : #111214).with-alpha(root.bg-opacity);
+    border-radius: 6px;
+    border-width: 1.5px;
+    border-color: Pal.accent;
+    width: body.preferred-width;
+    height: body.preferred-height;
+
+    function cell-color(state: int) -> color {
+        if (state == 1) { return root.light ? #B87A00 : Pal.warn; }
+        if (state == 2) { return root.light ? #D63A2F : Pal.crit; }
+        if (state == 3) { return root.absent; }
+        return root.fg;
+    }
+
+    // Un layout vero attorno ai due casi: così il riquadro prende la misura del contenuto.
+    body := VerticalLayout {
+    if !root.horizontal: VerticalLayout {
+        padding-left: 9px * root.scale;
+        padding-right: 9px * root.scale;
+        padding-top: 7px * root.scale;
+        padding-bottom: 7px * root.scale;
+        spacing: 3px * root.scale;
+        for row in root.rows: Rectangle {
+            opacity: root.focus-id == "" || root.focus-id == row.id ? 1 : 0.4;
+            animate opacity { duration: 150ms; }
+            VerticalLayout {
+                spacing: 2px * root.scale;
+                HorizontalLayout {
+                    spacing: 7px * root.scale;
+                    Text { text: row.label; width: 30px * root.scale; font-size: root.ls; font-weight: 500; color: root.lab; vertical-alignment: center; }
+                    for c[i] in row.cells: HorizontalLayout {
+                        visible: root.cols[i];
+                        width: root.cols[i] ? [34px, 30px, 58px, 50px, 40px, 56px][i] * root.scale : 0px;
+                        alignment: end;
+                        spacing: 1.5px * root.scale;
+                        if c.present: Text {
+                            vertical-alignment: center;
+                            text: c.value;
+                            font-size: root.vs;
+                            font-weight: 600;
+                            color: root.cell-color(c.state);
+                        }
+                        if c.present && c.unit != "": Text {
+                            vertical-alignment: center;
+                            text: c.unit;
+                            font-size: root.us;
+                            font-weight: 500;
+                            color: c.state == 0 ? root.unit-c : root.cell-color(c.state);
+                        }
+                    }
+                }
+                Rectangle {
+                    height: 1.5px;
+                    Rectangle {
+                        x: 0;
+                        width: row.has-usage ? parent.width * max(0, min(1, row.usage / 100)) : 0px;
+                        background: Pal.accent.with-alpha(0.75);
+                    }
+                }
+            }
+        }
+    }
+
+    if root.horizontal: HorizontalLayout {
+        padding-left: 9px * root.scale;
+        padding-right: 9px * root.scale;
+        padding-top: 6px * root.scale;
+        padding-bottom: 6px * root.scale;
+        spacing: 0;
+        for row[ri] in root.rows: HorizontalLayout {
+            horizontal-stretch: 0;
+            // Separatore sottile tra i gruppi, come nella barra vera.
+            if ri > 0: HorizontalLayout {
+                padding-left: 12px * root.scale;
+                padding-right: 12px * root.scale;
+                Rectangle { width: 1px; background: (root.light ? #111214 : #F1EFE9).with-alpha(0.16); }
+            }
+            VerticalLayout {
+                horizontal-stretch: 0;
+                spacing: 2px * root.scale;
+                opacity: root.focus-id == "" || root.focus-id == row.id ? 1 : 0.4;
+                HorizontalLayout {
+                    spacing: 0;
+                    Text { text: row.label; font-size: root.ls; font-weight: 500; color: root.lab; vertical-alignment: center; }
+                    // La spaziatura sta sulle celle presenti: quelle vuote non lasciano buchi.
+                    for c in row.cells: HorizontalLayout {
+                        padding-left: c.present ? 6px * root.scale : 0px;
+                        spacing: 1.5px * root.scale;
+                        if c.present: Text {
+                            text: c.value;
+                            font-size: root.vs;
+                            font-weight: 600;
+                            color: root.cell-color(c.state);
+                            vertical-alignment: center;
+                        }
+                        if c.present && c.unit != "": Text {
+                            text: c.unit;
+                            font-size: root.us;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                            color: c.state == 0 ? root.unit-c : root.cell-color(c.state);
+                        }
+                    }
+                }
+                Rectangle {
+                    height: 1.5px;
+                    Rectangle {
+                        x: 0;
+                        width: row.has-usage ? parent.width * max(0, min(1, row.usage / 100)) : 0px;
+                        background: Pal.accent.with-alpha(0.75);
+                    }
+                }
+            }
+        }
+    }
+    }
+}
+
+component MonitorPreview inherits Rectangle {
+    in property <float> aspect: 16 / 9;
+    in property <int> anchor;
+    in property <float> custom-x;
+    in property <float> custom-y;
+    in property <[PreviewRow]> rows;
+    in property <[bool]> cols;
+    in property <bool> horizontal;
+    in property <float> bg-opacity;
+    in property <bool> light;
+    in property <float> scale;
+    in property <string> focus-id;
+    callback pick(int);
+    height: self.width / root.aspect;
+    border-radius: 6px;
+    clip: true;
+    background: @radial-gradient(circle, #33433A 0%, #1B241E 45%, #0C100E 100%);
+
+    // La griglia modulare: tre colonne per tre righe. Clicca un modulo per spostare lì l'overlay.
+    for cell[i] in [0, 1, 2, 3, 4, 5, 6, 7, 8]: Rectangle {
+        property <int> gx: mod(i, 3);
+        property <int> gy: floor(i / 3);
+        property <int> anchor-index: i < 4 ? i : i == 4 ? -1 : i - 1;
+        x: self.gx * root.width / 3;
+        y: self.gy * root.height / 3;
+        width: root.width / 3;
+        height: root.height / 3;
+        background: self.anchor-index >= 0 && gta.has-hover ? Pal.accent.with-alpha(0.10) : transparent;
+        animate background { duration: 120ms; }
+        gta := TouchArea {
+            enabled: parent.anchor-index >= 0;
+            mouse-cursor: parent.anchor-index >= 0 ? pointer : default;
+            clicked => { root.pick(parent.anchor-index); }
+        }
+    }
+    // Linee della griglia tratteggiate, come nella modalità spostamento dell'overlay vero.
+    for k in [1, 2]: Rectangle {
+        x: k * root.width / 3;
+        width: 1px;
+        for d in 60: Rectangle { y: d * 6px; height: 3px; width: 1px; background: #F1EFE9.with-alpha(0.14); }
+    }
+    for k in [1, 2]: Rectangle {
+        y: k * root.height / 3;
+        height: 1px;
+        for d in 100: Rectangle { x: d * 6px; width: 3px; height: 1px; background: #F1EFE9.with-alpha(0.14); }
+    }
+
+    ov := PreviewOverlay {
+        rows: root.rows;
+        cols: root.cols;
+        horizontal: root.horizontal;
+        bg-opacity: root.bg-opacity;
+        light: root.light;
+        scale: root.scale;
+        focus-id: root.focus-id;
+        property <length> m: 12px;
+        property <int> ax: root.anchor < 0 ? -1 : root.anchor < 3 ? root.anchor : root.anchor == 3 ? 0 : root.anchor == 4 ? 2 : root.anchor - 5;
+        property <int> ay: root.anchor < 0 ? -1 : root.anchor < 3 ? 0 : root.anchor < 5 ? 1 : 2;
+        x: self.ax < 0 ? max(0px, min(root.width - self.width, root.custom-x * root.width))
+            : self.ax == 0 ? self.m : self.ax == 1 ? (root.width - self.width) / 2 : root.width - self.width - self.m;
+        y: self.ay < 0 ? max(0px, min(root.height - self.height, root.custom-y * root.height))
+            : self.ay == 0 ? self.m : self.ay == 1 ? (root.height - self.height) / 2 : root.height - self.height - self.m;
+        animate x, y { duration: 180ms; easing: ease-out; }
+    }
+}
+
+// ---------- righe dei componenti ----------
+
+component ComponentRow inherits Rectangle {
+    in property <ComponentItem> item;
+    in property <bool> selected;
+    in property <bool> first;
+    in property <bool> last;
+    callback select();
+    callback toggled(bool);
+    callback metric(string, bool);
+    callback rename(string);
+    callback thresholds(int, int);
+    callback move(int);
+    border-radius: 8px;
+    background: root.selected ? Pal.raise : rta.has-hover ? Pal.hover : transparent;
+    animate background { duration: 120ms; }
+    rta := TouchArea {
+        clicked => { root.select(); }
+    }
+    VerticalLayout {
+        padding: 12px;
+        padding-left: 14px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 14px;
+            Switch {
+                y: (parent.height - self.height) / 2;
+                on: root.item.enabled;
+                toggled(v) => { root.toggled(v); }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text { text: root.item.label; font-size: 14px; font-weight: 600; color: root.item.enabled ? Pal.text : Pal.mute; }
+                Text { text: root.item.detail; font-size: 12px; color: Pal.mute; overflow: elide; }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 6px;
+                for m in root.item.metrics: Chip {
+                    y: (parent.height - self.height) / 2;
+                    muted: !root.item.enabled;
+                    text: m.name;
+                    on: m.on;
+                    available: m.available;
+                    toggled(v) => { root.metric(m.key, v); }
+                }
+            }
+        }
+        // Dettagli della riga scelta, su due righe per stare nella colonna a ogni larghezza.
+        if root.selected: VerticalLayout {
+            padding-left: 50px;
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 8px;
+                Label { text: "Nome"; font-size: 12px; width: 62px; }
+                Field {
+                    width: 120px;
+                    text: root.item.label;
+                    edited(t) => { root.rename(t); }
+                }
+                Rectangle { }
+                Button { text: "Su"; opacity: root.first ? 0.4 : 1; clicked => { if (!root.first) { root.move(-1); } } }
+                Button { text: "Giù"; opacity: root.last ? 0.4 : 1; clicked => { if (!root.last) { root.move(1); } } }
+            }
+            if root.item.has-temp: HorizontalLayout {
+                spacing: 8px;
+                Label { text: "Soglie"; font-size: 12px; width: 62px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle { width: 8px; height: 8px; y: (parent.height - 8px) / 2; border-radius: 4px; background: Pal.warn; }
+                    Label { text: "Avviso"; font-size: 12px; }
+                    Stepper { value: root.item.warn; changed(v) => { root.thresholds(v, max(v + 1, root.item.crit)); } }
+                }
+                Rectangle { width: 10px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle { width: 8px; height: 8px; y: (parent.height - 8px) / 2; border-radius: 4px; background: Pal.crit; }
+                    Label { text: "Critico"; font-size: 12px; }
+                    Stepper { value: root.item.crit; changed(v) => { root.thresholds(min(root.item.warn, v - 1), v); } }
+                }
+                Rectangle { }
+            }
+        }
+    }
+}
+
+component Swatch inherits Rectangle {
+    in property <color> c;
+    in property <bool> on;
+    callback pick();
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border-width: root.on ? 2px : 0px;
+    border-color: Pal.text;
+    Rectangle {
+        width: root.on ? 18px : 22px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.c;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pick(); }
+    }
+}
+
+component SettingRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> hint;
+    spacing: 16px;
+    min-height: 44px;
+    VerticalLayout {
+        alignment: center;
+        width: 230px;
+        spacing: 3px;
+        Text { text: root.label; color: Pal.text; font-size: 13px; font-weight: 500; }
+        if root.hint != "": Text { text: root.hint; color: Pal.mute; font-size: 12px; wrap: word-wrap; }
+    }
+    @children
+}
+
+// ---------- finestra ----------
+
+export component SettingsWindow inherits Window {
+    title: "Glance — Impostazioni";
+    icon: @image-url("../resources/glance-256.png");
+    preferred-width: 1200px;
+    preferred-height: 780px;
+    min-width: 1080px;
+    min-height: 700px;
+    background: Pal.ink;
+    default-font-family: "Geist";
+
+    in property <[ComponentItem]> components;
+    in property <[PreviewRow]> preview-rows;
+    in property <[bool]> preview-cols: [true, true, false, false, false, false];
+    in property <[MonitorItem]> monitors;
+    in property <int> monitor-index;
+    in property <int> anchor;
+    in property <float> custom-x;
+    in property <float> custom-y;
+    in property <string> anchor-text;
+    in property <int> layout-index;
+    in property <float> scale: 1;
+    in property <float> bg-opacity: 0.55;
+    in property <int> margin: 16;
+    in property <int> theme-index;
+    in property <string> accent-hex;
+    in property <int> interval-index: 2;
+    in property <string> hotkey;
+    in property <bool> capturing;
+    in property <string> hotkey-error;
+    in property <bool> autostart;
+    in property <string> autostart-error;
+    in property <bool> overlay-visible: true;
+    in property <bool> pawnio-ready;
+    in property <string> pawnio-status;
+    in property <string> pawnio-hint;
+    in property <bool> pawnio-needed;
+    in-out property <string> selected-id;
+    in property <bool> moving;
+    in-out property <int> tab;
+
+    callback toggle-visible(bool);
+    callback toggle-component(string, bool);
+    callback toggle-metric(string, string, bool);
+    callback rename(string, string);
+    callback set-thresholds(string, int, int);
+    callback move-component(string, int);
+    callback set-monitor(int);
+    callback set-anchor(int);
+    callback start-move();
+    callback set-layout(int);
+    callback set-scale(float);
+    callback set-opacity(float);
+    callback set-margin(int);
+    callback set-theme(int);
+    callback set-accent(string);
+    callback set-interval(int);
+    callback start-capture();
+    callback hotkey-key(string, bool, bool, bool, bool);
+    callback clear-hotkey();
+    callback set-autostart(bool);
+    callback open-pawnio();
+    callback open-folder();
+
+    VerticalLayout {
+        // Barra superiore
+        Rectangle {
+            height: 56px;
+            HorizontalLayout {
+                padding-left: 28px;
+                padding-right: 28px;
+                spacing: 12px;
+                Text { text: "Glance"; font-size: 17px; font-weight: 700; color: Pal.text; vertical-alignment: center; }
+                Rectangle { }
+                if root.hotkey != "": Text { text: "Mostra/nascondi"; color: Pal.mute; font-size: 13px; vertical-alignment: center; }
+                if root.hotkey != "": Rectangle {
+                    y: (parent.height - 24px) / 2;
+                    height: 24px;
+                    border-radius: 5px;
+                    border-width: 1px;
+                    border-color: Pal.line;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        Text { text: root.hotkey; color: Pal.text; font-size: 12px; vertical-alignment: center; }
+                    }
+                }
+                Rectangle { width: 12px; }
+                Text { text: "Overlay visibile"; color: Pal.mute; font-size: 13px; vertical-alignment: center; }
+                Switch {
+                    y: (parent.height - self.height) / 2;
+                    on: root.overlay-visible;
+                    toggled(v) => { root.toggle-visible(v); }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Pal.line; }
+        }
+
+        HorizontalLayout {
+            // Colonna sinistra: anteprima e posizione
+            Rectangle {
+                width: 540px;
+                VerticalLayout {
+                    padding: 28px;
+                    spacing: 0px;
+                    SectionTitle { text: "Anteprima"; }
+                    Rectangle { height: 12px; }
+                    MonitorPreview {
+                        width: 484px;
+                        aspect: root.monitors.length > 0 ? root.monitors[root.monitor-index].aspect : 16 / 9;
+                        anchor: root.anchor;
+                        custom-x: root.custom-x;
+                        custom-y: root.custom-y;
+                        rows: root.preview-rows;
+                        cols: root.preview-cols;
+                        horizontal: root.layout-index == 1;
+                        bg-opacity: root.bg-opacity;
+                        light: root.theme-index == 1;
+                        scale: root.scale;
+                        focus-id: root.selected-id;
+                        pick(i) => { root.set-anchor(i); }
+                    }
+                    Rectangle { height: 10px; }
+                    Text { text: root.anchor-text; color: Pal.mute; font-size: 12px; }
+                    Rectangle { height: 22px; }
+                    VerticalLayout {
+                        spacing: 14px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Label { text: "Monitor"; width: 92px; }
+                            Segment {
+                                items: root.monitor-names;
+                                current: root.monitor-index;
+                                select(i) => { root.set-monitor(i); }
+                            }
+                            Rectangle { }
+                        }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Label { text: "Layout"; width: 92px; }
+                            Segment {
+                                items: ["Verticale", "Orizzontale"];
+                                current: root.layout-index;
+                                select(i) => { root.set-layout(i); }
+                            }
+                            Rectangle { }
+                        }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Label { text: "Posizione"; width: 92px; }
+                            Button { text: root.moving ? "Spostamento attivo" : "Sposta a mano"; clicked => { root.start-move(); } }
+                            if root.moving: Label { text: "Doppio clic o Esc per finire"; font-size: 12px; color: Pal.accent; }
+                            Rectangle { }
+                        }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Label { text: "Margine"; width: 92px; }
+                            Stepper { width: 132px; unit: " px"; step: 4; value: root.margin; changed(v) => { root.set-margin(max(0, min(64, v))); } }
+                            Label { text: "dal bordo dello schermo"; font-size: 12px; color: Pal.dim; }
+                            Rectangle { }
+                        }
+                    }
+                    Rectangle { }
+                }
+                Rectangle { x: parent.width - 1px; width: 1px; background: Pal.line; }
+            }
+
+            // Colonna destra: schede
+            VerticalLayout {
+                padding-left: 28px;
+                padding-right: 28px;
+                padding-top: 16px;
+                Tabs {
+                    items: ["Componenti", "Aspetto", "Sistema"];
+                    current <=> root.tab;
+                }
+                Rectangle { height: 14px; }
+
+                if root.tab == 0: Flickable {
+                    content-height: list.preferred-height;
+                    list := VerticalLayout {
+                        spacing: 2px;
+                        alignment: start;
+                        for c[i] in root.components: ComponentRow {
+                            item: c;
+                            selected: root.selected-id == c.id;
+                            first: i == 0;
+                            last: i == root.components.length - 1;
+                            select => { root.selected-id = root.selected-id == c.id ? "" : c.id; }
+                            toggled(v) => { root.toggle-component(c.id, v); }
+                            metric(k, v) => { root.toggle-metric(c.id, k, v); }
+                            rename(t) => { root.rename(c.id, t); }
+                            thresholds(w, cr) => { root.set-thresholds(c.id, w, cr); }
+                            move(d) => { root.move-component(c.id, d); }
+                        }
+                        if root.pawnio-needed: Rectangle {
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: Pal.line;
+                            background: #16171A;
+                            HorizontalLayout {
+                                padding: 14px;
+                                spacing: 16px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 3px;
+                                    Text { text: "Temperature di CPU e scheda madre"; color: Pal.text; font-size: 13px; font-weight: 500; }
+                                    Text { text: root.pawnio-hint; color: Pal.mute; font-size: 12px; wrap: word-wrap; }
+                                }
+                                Button {
+                                    y: (parent.height - self.height) / 2;
+                                    text: "Installa PawnIO";
+                                    clicked => { root.open-pawnio(); }
+                                }
+                            }
+                        }
+                        Rectangle { height: 12px; }
+                    }
+                }
+
+                if root.tab == 1: VerticalLayout {
+                    spacing: 16px;
+                    alignment: start;
+                    SettingRow {
+                        label: "Tema";
+                        Segment { y: (parent.height - self.height) / 2; items: ["Scuro", "Chiaro"]; current: root.theme-index; select(i) => { root.set-theme(i); } }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: "Colore di accento";
+                        hint: "Barre d'uso e selezione";
+                        HorizontalLayout {
+                            spacing: 10px;
+                            alignment: start;
+                            for s in ["#5B8CFF", "#3DD68C", "#38BDF8", "#A78BFA", "#F472B6"]: Swatch {
+                                y: (parent.height - self.height) / 2;
+                                c: s == "#5B8CFF" ? #5B8CFF : s == "#3DD68C" ? #3DD68C : s == "#38BDF8" ? #38BDF8 : s == "#A78BFA" ? #A78BFA : #F472B6;
+                                on: root.accent-hex == s;
+                                pick => { root.set-accent(s); }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        label: "Dimensione";
+                        Slider { width: 260px; y: (parent.height - self.height) / 2; minimum: 0.8; maximum: 2.0; step: 0.05; value: root.scale; changed(v) => { root.set-scale(v); } }
+                        Text { text: round(root.scale * 100) + "%"; color: Pal.text; font-size: 13px; font-weight: 600; vertical-alignment: center; width: 52px; }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: "Opacità dello sfondo";
+                        hint: "A 0% resta solo il testo, con un'ombra per leggerlo";
+                        Slider { width: 260px; y: (parent.height - self.height) / 2; minimum: 0; maximum: 1; step: 0.05; value: root.bg-opacity; changed(v) => { root.set-opacity(v); } }
+                        Text { text: round(root.bg-opacity * 100) + "%"; color: Pal.text; font-size: 13px; font-weight: 600; vertical-alignment: center; width: 52px; }
+                        Rectangle { }
+                    }
+                }
+
+                if root.tab == 2: VerticalLayout {
+                    spacing: 16px;
+                    alignment: start;
+                    SettingRow {
+                        label: "Aggiornamento";
+                        hint: "Ogni quanto leggere i sensori";
+                        Segment { y: (parent.height - self.height) / 2; items: ["250 ms", "500 ms", "1 s", "2 s"]; current: root.interval-index; select(i) => { root.set-interval(i); } }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: "Scorciatoia";
+                        hint: root.hotkey-error != "" ? root.hotkey-error : "Mostra o nasconde l'overlay da qualsiasi programma";
+                        hk := FocusScope {
+                            width: 200px;
+                            key-pressed(e) => {
+                                if (root.capturing) {
+                                    root.hotkey-key(e.text, e.modifiers.control, e.modifiers.shift, e.modifiers.alt, e.modifiers.meta);
+                                    return accept;
+                                }
+                                return reject;
+                            }
+                            Button {
+                                y: (parent.height - self.height) / 2;
+                                text: root.capturing ? "Premi la combinazione…" : root.hotkey == "" ? "Nessuna" : root.hotkey;
+                                primary: root.capturing;
+                                clicked => { root.start-capture(); hk.focus(); }
+                            }
+                        }
+                        if root.hotkey != "" && !root.capturing: Button { y: (parent.height - self.height) / 2; text: "Rimuovi"; clicked => { root.clear-hotkey(); } }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: "Avvio con Windows";
+                        hint: root.autostart-error != "" ? root.autostart-error : "Parte all'accesso, già come amministratore";
+                        Switch { y: (parent.height - self.height) / 2; on: root.autostart; toggled(v) => { root.set-autostart(v); } }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: "Driver PawnIO";
+                        hint: "Serve per le temperature di CPU, scheda madre e RAM";
+                        Text { text: root.pawnio-status; color: root.pawnio-ready ? Pal.text : Pal.mute; font-size: 13px; font-weight: 500; vertical-alignment: center; }
+                        if !root.pawnio-ready: Button { y: (parent.height - self.height) / 2; text: "Installa PawnIO"; clicked => { root.open-pawnio(); } }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: "Impostazioni salvate";
+                        hint: "%APPDATA%\\Glance";
+                        Button { y: (parent.height - self.height) / 2; text: "Apri cartella"; clicked => { root.open-folder(); } }
+                        Rectangle { }
+                    }
+                }
+            }
+        }
+    }
+
+    in property <[string]> monitor-names;
+}
