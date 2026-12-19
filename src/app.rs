@@ -30,6 +30,8 @@ pub const WM_DATA: u32 = WM_APP + 2;
 pub const WM_RELOAD: u32 = WM_APP + 3;
 pub const WM_OPEN_SETTINGS: u32 = WM_APP + 4;
 pub const WM_TOGGLE_MOVE: u32 = WM_APP + 5;
+/// Chiude Glance e lo riapre (per esempio dopo l'installazione di PawnIO), con le impostazioni aperte.
+pub const WM_RESTART: u32 = WM_APP + 6;
 
 struct SharedState {
     cfg: Arc<Config>,
@@ -65,6 +67,10 @@ fn with_app<T>(f: impl FnOnce(&mut App) -> T) -> Option<T> {
 }
 
 pub fn run(args: &[String]) {
+    // Riavvio: aspetta che la copia precedente sia uscita, così il posto dell'istanza unica è libero.
+    if let Some(pid) = arg_value(args, "--after").and_then(|v| v.parse::<u32>().ok()) {
+        wait_for_exit(pid);
+    }
     // Con PawnIO installato servono i privilegi di amministratore: si riavvia elevato.
     // Va fatto prima di prendere il mutex dell'istanza unica, altrimenti la copia elevata
     // lo trova ancora occupato da questa e si chiude subito.
@@ -98,7 +104,7 @@ pub fn run(args: &[String]) {
     let host = create_window(HOST_CLASS, "Glance", host_proc, WINDOW_EX_STYLE(0), WS_OVERLAPPED);
     // Glance gira da amministratore: lascia passare i messaggi che arrivano da programmi
     // senza privilegi (un secondo avvio dal collegamento, la finestra impostazioni).
-    for m in [WM_OPEN_SETTINGS, WM_RELOAD, WM_TOGGLE_MOVE] {
+    for m in [WM_OPEN_SETTINGS, WM_RELOAD, WM_TOGGLE_MOVE, WM_RESTART] {
         unsafe {
             let _ = windows::Win32::UI::WindowsAndMessaging::ChangeWindowMessageFilterEx(
                 host,
@@ -153,7 +159,7 @@ pub fn run(args: &[String]) {
         })
     });
 
-    if first_run {
+    if first_run || args.iter().any(|a| a == "--open-settings") {
         open_settings();
     }
 
@@ -172,6 +178,31 @@ pub fn run(args: &[String]) {
     // "Esci" chiude tutto Glance, anche la finestra impostazioni (è un processo a parte).
     let child = APP.with(|a| a.borrow_mut().as_mut().and_then(|app| app.settings.take()));
     close_settings(child);
+    if RESTART.with(|r| r.get())
+        && let Ok(exe) = std::env::current_exe()
+    {
+        let _ = std::process::Command::new(exe)
+            .args(["--after", &std::process::id().to_string(), "--open-settings"])
+            .spawn();
+    }
+}
+
+thread_local! {
+    static RESTART: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+fn arg_value<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).map(|s| s.as_str())
+}
+
+fn wait_for_exit(pid: u32) {
+    use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
+    unsafe {
+        if let Ok(h) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) {
+            WaitForSingleObject(h, 10_000);
+            let _ = windows::Win32::Foundation::CloseHandle(h);
+        }
+    }
 }
 
 /// Chiude la finestra impostazioni con garbo; se entro un secondo non è uscita, termina il suo processo.
@@ -397,6 +428,11 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             }
             WM_OPEN_SETTINGS => {
                 open_settings();
+                LRESULT(0)
+            }
+            WM_RESTART => {
+                RESTART.with(|r| r.set(true));
+                PostQuitMessage(0);
                 LRESULT(0)
             }
             WM_TOGGLE_MOVE => {

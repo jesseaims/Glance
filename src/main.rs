@@ -7,6 +7,7 @@ mod hardware;
 mod hotkey;
 mod model;
 mod overlay;
+mod pawnio_setup;
 mod style;
 mod tray;
 mod monitors;

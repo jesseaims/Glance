@@ -15,8 +15,6 @@ const DEVICE_PATH: &str = r"\\?\GLOBALROOT\Device\PawnIO";
 const IOCTL_PIO_LOAD_BINARY: u32 = 0xA1B2_2084;
 const IOCTL_PIO_EXECUTE_FN: u32 = 0xA1B2_2104;
 
-pub const PAWNIO_URL: &str = "https://pawnio.eu";
-pub const MODULES_URL: &str = "https://github.com/namazso/PawnIO.Modules/releases/latest";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
@@ -56,7 +54,7 @@ pub fn status() -> Status {
     if open_device().is_none() {
         return Status::NeedsAdmin;
     }
-    if module_bytes("AMDFamily17").is_none() {
+    if !modules_present() {
         return Status::MissingModules;
     }
     Status::Ready
@@ -73,6 +71,11 @@ pub fn module_dirs() -> Vec<std::path::PathBuf> {
     }
     dirs.push(crate::config::dir().join("modules"));
     dirs
+}
+
+/// I moduli che servono a Glance sono presenti (basta guardare i file, non serve il driver).
+pub fn modules_present() -> bool {
+    module_dirs().iter().any(|d| d.join("AMDFamily17.bin").is_file())
 }
 
 fn module_bytes(name: &str) -> Option<Vec<u8>> {

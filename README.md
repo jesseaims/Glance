@@ -27,9 +27,18 @@ I dati non selezionati non vengono letti. Dove un dato manca l'overlay mostra "�
 
 PawnIO è un driver firmato e open source che permette di leggere i sensori della CPU e della scheda madre.
 
-1. Scarica l'installer da [pawnio.eu](https://pawnio.eu) e installalo.
-2. Scarica i moduli dal [rilascio PawnIO.Modules](https://github.com/namazso/PawnIO.Modules/releases) e copia i file `.bin` in una cartella `modules` accanto a `glance.exe` (oppure in `%APPDATA%\Glance\modules`).
-3. Riapri Glance: chiederà di partire come amministratore. Con **Avvio con Windows** attivo parte già come amministratore all'accesso, senza richieste.
+Il modo più semplice è da Glance: nelle impostazioni premi **Installa PawnIO** (oppure **Scarica i moduli**, se il driver c'è già).
+Glance fa tutto da solo:
+
+1. scarica l'installer ufficiale dai rilasci GitHub dell'autore e lo avvia solo se la firma digitale è valida e intestata a namazso.eu; tu confermi la richiesta di Windows e segui l'installazione;
+2. scarica l'ultimo pacchetto dei moduli ed estrae i file `.bin` in `%APPDATA%\Glance\modules`;
+3. si riavvia come amministratore e riapre le impostazioni con le temperature attive.
+
+Per scaricare ed estrarre usa `curl.exe` e `tar.exe`, già presenti in Windows 10 e 11.
+
+A mano: installa PawnIO da [pawnio.eu](https://pawnio.eu), poi copia i file `.bin` del [rilascio PawnIO.Modules](https://github.com/namazso/PawnIO.Modules/releases) in una cartella `modules` accanto a `glance.exe` o in `%APPDATA%\Glance\modules`.
+
+Con **Avvio con Windows** attivo Glance parte già come amministratore, senza richieste.
 
 ## Compilare
 

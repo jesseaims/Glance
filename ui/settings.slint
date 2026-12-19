@@ -697,6 +697,10 @@ export component SettingsWindow inherits Window {
     in property <bool> pawnio-ready;
     in property <string> pawnio-status;
     in property <string> pawnio-action: "Installa PawnIO";
+    // Avanzamento dell'installazione fatta da Glance; vuoto quando non c'è niente in corso.
+    in-out property <string> pawnio-progress;
+    in-out property <bool> pawnio-busy;
+    in-out property <bool> pawnio-error;
     in property <string> pawnio-hint;
     in property <bool> pawnio-needed;
     in-out property <string> selected-id;
@@ -886,11 +890,16 @@ export component SettingsWindow inherits Window {
                                     alignment: center;
                                     spacing: 3px;
                                     Text { text: "Temperature di CPU e scheda madre"; color: Pal.text; font-size: 13px; font-weight: 500; }
-                                    Text { text: root.pawnio-hint; color: Pal.mute; font-size: 12px; wrap: word-wrap; }
+                                    Text {
+                                        text: root.pawnio-progress != "" ? root.pawnio-progress : root.pawnio-hint;
+                                        color: root.pawnio-error ? Pal.crit : root.pawnio-busy ? Pal.soft : Pal.mute;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
                                 }
-                                Button {
+                                if !root.pawnio-busy: Button {
                                     y: (parent.height - self.height) / 2;
-                                    text: root.pawnio-action;
+                                    text: root.pawnio-error ? "Riprova" : root.pawnio-action;
                                     clicked => { root.open-pawnio(); }
                                 }
                             }
@@ -976,8 +985,15 @@ export component SettingsWindow inherits Window {
                     SettingRow {
                         label: "Driver PawnIO";
                         hint: "Serve per le temperature di CPU, scheda madre e RAM";
-                        Text { text: root.pawnio-status; color: root.pawnio-ready ? Pal.text : Pal.mute; font-size: 13px; font-weight: 500; vertical-alignment: center; }
-                        if !root.pawnio-ready: Button { y: (parent.height - self.height) / 2; text: root.pawnio-action; clicked => { root.open-pawnio(); } }
+                        Text {
+                            text: root.pawnio-progress != "" ? root.pawnio-progress : root.pawnio-status;
+                            color: root.pawnio-error ? Pal.crit : root.pawnio-ready ? Pal.text : root.pawnio-busy ? Pal.soft : Pal.mute;
+                            font-size: 13px;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                        }
+                        if !root.pawnio-ready && !root.pawnio-busy: Button { y: (parent.height - self.height) / 2; text: root.pawnio-error ? "Riprova" : root.pawnio-action; clicked => { root.open-pawnio(); } }
                         Rectangle { }
                     }
                     SettingRow {

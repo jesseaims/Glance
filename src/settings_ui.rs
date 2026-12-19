@@ -286,14 +286,21 @@ fn refresh(ui: &SettingsWindow, st: &State) {
     ui.set_pawnio_status(status.describe().into());
     ui.set_pawnio_hint(
         match status {
-            pawnio::Status::NotInstalled => "Servono per leggerle il driver PawnIO e l'avvio come amministratore.",
+            pawnio::Status::NotInstalled => "Servono il driver PawnIO e l'avvio come amministratore: Glance li scarica e installa per te.",
             pawnio::Status::NeedsAdmin => "PawnIO è installato: riavvia Glance come amministratore.",
-            pawnio::Status::MissingModules => "PawnIO è installato: mancano i suoi moduli nella cartella modules accanto a glance.exe.",
+            pawnio::Status::MissingModules => "PawnIO è installato, ma mancano i suoi moduli: Glance li scarica per te.",
             pawnio::Status::Ready => "Temperature di CPU e scheda madre attive.",
         }
         .into(),
     );
-    ui.set_pawnio_action(if status == pawnio::Status::MissingModules { "Scarica i moduli" } else { "Installa PawnIO" }.into());
+    ui.set_pawnio_action(
+        match status {
+            pawnio::Status::NotInstalled => "Installa PawnIO",
+            pawnio::Status::NeedsAdmin => "Riavvia come amministratore",
+            _ => "Scarica i moduli",
+        }
+        .into(),
+    );
     let needed = status != pawnio::Status::Ready
         && st.hw.components.iter().any(|c| {
             let d = c.needs_driver;
@@ -529,10 +536,33 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
             }
         });
     }
-    ui.on_open_pawnio(|| {
-        let url = if pawnio::status() == pawnio::Status::MissingModules { pawnio::MODULES_URL } else { pawnio::PAWNIO_URL };
-        open_url(url)
-    });
+    {
+        let weak = ui.as_weak();
+        ui.on_open_pawnio(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            if ui.get_pawnio_busy() {
+                return;
+            }
+            ui.set_pawnio_busy(true);
+            ui.set_pawnio_error(false);
+            ui.set_pawnio_progress("Preparo…".into());
+            let weak = weak.clone();
+            std::thread::spawn(move || {
+                let say = |msg: String, busy: bool, error: bool| {
+                    let _ = weak.upgrade_in_event_loop(move |ui| {
+                        ui.set_pawnio_progress(msg.into());
+                        ui.set_pawnio_busy(busy);
+                        ui.set_pawnio_error(error);
+                    });
+                };
+                match crate::pawnio_setup::setup(|m| say(m.to_string(), true, false)) {
+                    // Glance si chiude e si riapre: il driver e i moduli vengono caricati all'avvio.
+                    Ok(()) => notify_main(crate::app::WM_RESTART, 0),
+                    Err(e) => say(e, false, true),
+                }
+            });
+        });
+    }
     ui.on_open_folder(|| {
         let _ = std::fs::create_dir_all(config::dir());
         open_url(&config::dir().to_string_lossy());
