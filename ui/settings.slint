@@ -4,6 +4,11 @@
 
 import "../assets/fonts/Geist-Latin.ttf";
 
+// Lingua dell'interfaccia, impostata da Rust (i18n.rs).
+export global L {
+    in-out property <bool> en;
+}
+
 export global Pal {
     out property <color> ink: #0B1019;
     out property <color> bar: #0E1420;
@@ -171,7 +176,7 @@ component Chip inherits Rectangle {
         padding-left: 10px;
         padding-right: 10px;
         Text {
-            text: root.available ? root.text : root.text + " · serve PawnIO";
+            text: root.available ? root.text : root.text + (L.en ? " · needs PawnIO" : " · serve PawnIO");
             vertical-alignment: center;
             font-size: 12px;
             font-weight: 500;
@@ -592,30 +597,30 @@ component ComponentRow inherits Rectangle {
             spacing: 10px;
             HorizontalLayout {
                 spacing: 8px;
-                Label { text: "Nome"; font-size: 12px; width: 62px; }
+                Label { text: (L.en ? "Name" : "Nome"); font-size: 12px; width: 62px; }
                 Field {
                     width: 120px;
                     text: root.item.label;
                     edited(t) => { root.rename(t); }
                 }
                 Rectangle { }
-                Button { text: "Su"; opacity: root.first ? 0.4 : 1; clicked => { if (!root.first) { root.move(-1); } } }
-                Button { text: "Giù"; opacity: root.last ? 0.4 : 1; clicked => { if (!root.last) { root.move(1); } } }
+                Button { text: (L.en ? "Up" : "Su"); opacity: root.first ? 0.4 : 1; clicked => { if (!root.first) { root.move(-1); } } }
+                Button { text: (L.en ? "Down" : "Giù"); opacity: root.last ? 0.4 : 1; clicked => { if (!root.last) { root.move(1); } } }
             }
             if root.item.has-temp: HorizontalLayout {
                 spacing: 8px;
-                Label { text: "Soglie"; font-size: 12px; width: 62px; }
+                Label { text: (L.en ? "Limits" : "Soglie"); font-size: 12px; width: 62px; }
                 HorizontalLayout {
                     spacing: 8px;
                     Rectangle { width: 8px; height: 8px; y: (parent.height - 8px) / 2; border-radius: 4px; background: Pal.warn; }
-                    Label { text: "Avviso"; font-size: 12px; }
+                    Label { text: (L.en ? "Warning" : "Avviso"); font-size: 12px; }
                     Stepper { value: root.item.warn; changed(v) => { root.thresholds(v, max(v + 1, root.item.crit)); } }
                 }
                 Rectangle { width: 10px; }
                 HorizontalLayout {
                     spacing: 8px;
                     Rectangle { width: 8px; height: 8px; y: (parent.height - 8px) / 2; border-radius: 4px; background: Pal.crit; }
-                    Label { text: "Critico"; font-size: 12px; }
+                    Label { text: (L.en ? "Critical" : "Critico"); font-size: 12px; }
                     Stepper { value: root.item.crit; changed(v) => { root.thresholds(min(root.item.warn, v - 1), v); } }
                 }
                 Rectangle { }
@@ -663,7 +668,7 @@ component SettingRow inherits HorizontalLayout {
 // ---------- finestra ----------
 
 export component SettingsWindow inherits Window {
-    title: "Glance — Impostazioni";
+    title: L.en ? "Glance — Settings" : "Glance — Impostazioni";
     icon: @image-url("../resources/glance-256.png");
     preferred-width: 1200px;
     preferred-height: 780px;
@@ -705,6 +710,8 @@ export component SettingsWindow inherits Window {
     in property <bool> pawnio-needed;
     in-out property <string> selected-id;
     in property <string> version;
+    in property <int> lang-index;
+    callback set-lang(int);
     in property <bool> moving;
     in-out property <int> tab;
 
@@ -754,10 +761,10 @@ export component SettingsWindow inherits Window {
                     alignment: center;
                     spacing: 1px;
                     Text { text: "Glance"; font-size: 18px; font-weight: 700; color: Pal.text; }
-                    Text { text: "Monitor hardware"; font-size: 11px; font-weight: 500; color: Pal.mute; }
+                    Text { text: (L.en ? "Hardware monitor" : "Monitor hardware"); font-size: 11px; font-weight: 500; color: Pal.mute; }
                 }
                 Rectangle { }
-                if root.hotkey != "": Text { text: "Mostra/nascondi"; color: Pal.mute; font-size: 13px; vertical-alignment: center; }
+                if root.hotkey != "": Text { text: (L.en ? "Show/hide" : "Mostra/nascondi"); color: Pal.mute; font-size: 13px; vertical-alignment: center; }
                 if root.hotkey != "": Rectangle {
                     y: (parent.height - 24px) / 2;
                     height: 24px;
@@ -771,11 +778,21 @@ export component SettingsWindow inherits Window {
                     }
                 }
                 Rectangle { width: 12px; }
-                Text { text: "Overlay visibile"; color: Pal.mute; font-size: 13px; vertical-alignment: center; }
+                Text { text: (L.en ? "Overlay visible" : "Overlay visibile"); color: Pal.mute; font-size: 13px; vertical-alignment: center; }
                 Switch {
                     y: (parent.height - self.height) / 2;
                     on: root.overlay-visible;
                     toggled(v) => { root.toggle-visible(v); }
+                }
+                Rectangle { width: 8px; }
+                Rectangle { width: 1px; height: 24px; y: (parent.height - self.height) / 2; background: Pal.line; }
+                Rectangle { width: 8px; }
+                // Lingua sempre a vista: chi non legge l'italiano la trova subito.
+                Segment {
+                    y: (parent.height - self.height) / 2;
+                    items: ["IT", "EN"];
+                    current: L.en ? 1 : 0;
+                    select(i) => { root.set-lang(i + 1); }
                 }
             }
             Rectangle { y: parent.height - 1px; height: 1px; background: Pal.line; }
@@ -788,7 +805,7 @@ export component SettingsWindow inherits Window {
                 VerticalLayout {
                     padding: 28px;
                     spacing: 0px;
-                    SectionTitle { text: "Anteprima"; }
+                    SectionTitle { text: (L.en ? "Preview" : "Anteprima"); }
                     Rectangle { height: 12px; }
                     MonitorPreview {
                         width: 484px;
@@ -824,7 +841,7 @@ export component SettingsWindow inherits Window {
                             spacing: 12px;
                             Label { text: "Layout"; width: 92px; }
                             Segment {
-                                items: ["Verticale", "Orizzontale"];
+                                items: L.en ? ["Vertical", "Horizontal"] : ["Verticale", "Orizzontale"];
                                 current: root.layout-index;
                                 select(i) => { root.set-layout(i); }
                             }
@@ -832,16 +849,16 @@ export component SettingsWindow inherits Window {
                         }
                         HorizontalLayout {
                             spacing: 12px;
-                            Label { text: "Posizione"; width: 92px; }
-                            Button { text: root.moving ? "Spostamento attivo" : "Sposta a mano"; clicked => { root.start-move(); } }
-                            if root.moving: Label { text: "Doppio clic o Esc per finire"; font-size: 12px; color: Pal.accent; }
+                            Label { text: (L.en ? "Position" : "Posizione"); width: 92px; }
+                            Button { text: root.moving ? (L.en ? "Moving…" : "Spostamento attivo") : (L.en ? "Move by hand" : "Sposta a mano"); clicked => { root.start-move(); } }
+                            if root.moving: Label { text: (L.en ? "Double-click or Esc to finish" : "Doppio clic o Esc per finire"); font-size: 12px; color: Pal.accent; }
                             Rectangle { }
                         }
                         HorizontalLayout {
                             spacing: 12px;
-                            Label { text: "Margine"; width: 92px; }
+                            Label { text: (L.en ? "Margin" : "Margine"); width: 92px; }
                             Stepper { width: 132px; unit: " px"; step: 4; value: root.margin; changed(v) => { root.set-margin(max(0, min(64, v))); } }
-                            Label { text: "dal bordo dello schermo"; font-size: 12px; color: Pal.dim; }
+                            Label { text: (L.en ? "from the screen edge" : "dal bordo dello schermo"); font-size: 12px; color: Pal.dim; }
                             Rectangle { }
                         }
                     }
@@ -856,7 +873,7 @@ export component SettingsWindow inherits Window {
                 padding-right: 28px;
                 padding-top: 16px;
                 Tabs {
-                    items: ["Componenti", "Aspetto", "Sistema"];
+                    items: L.en ? ["Components", "Appearance", "System"] : ["Componenti", "Aspetto", "Sistema"];
                     current <=> root.tab;
                 }
                 Rectangle { height: 14px; }
@@ -889,7 +906,7 @@ export component SettingsWindow inherits Window {
                                 VerticalLayout {
                                     alignment: center;
                                     spacing: 3px;
-                                    Text { text: "Temperature di CPU e scheda madre"; color: Pal.text; font-size: 13px; font-weight: 500; }
+                                    Text { text: (L.en ? "CPU and motherboard temperatures" : "Temperature di CPU e scheda madre"); color: Pal.text; font-size: 13px; font-weight: 500; }
                                     Text {
                                         text: root.pawnio-progress != "" ? root.pawnio-progress : root.pawnio-hint;
                                         color: root.pawnio-error ? Pal.crit : root.pawnio-busy ? Pal.soft : Pal.mute;
@@ -899,7 +916,7 @@ export component SettingsWindow inherits Window {
                                 }
                                 if !root.pawnio-busy: Button {
                                     y: (parent.height - self.height) / 2;
-                                    text: root.pawnio-error ? "Riprova" : root.pawnio-action;
+                                    text: root.pawnio-error ? (L.en ? "Try again" : "Riprova") : root.pawnio-action;
                                     clicked => { root.open-pawnio(); }
                                 }
                             }
@@ -912,13 +929,13 @@ export component SettingsWindow inherits Window {
                     spacing: 16px;
                     alignment: start;
                     SettingRow {
-                        label: "Tema";
-                        Segment { y: (parent.height - self.height) / 2; items: ["Scuro", "Chiaro"]; current: root.theme-index; select(i) => { root.set-theme(i); } }
+                        label: (L.en ? "Theme" : "Tema");
+                        Segment { y: (parent.height - self.height) / 2; items: L.en ? ["Dark", "Light"] : ["Scuro", "Chiaro"]; current: root.theme-index; select(i) => { root.set-theme(i); } }
                         Rectangle { }
                     }
                     SettingRow {
-                        label: "Colore di accento";
-                        hint: "Barre d'uso e selezione";
+                        label: (L.en ? "Accent color" : "Colore di accento");
+                        hint: (L.en ? "Usage bars and selection" : "Barre d'uso e selezione");
                         HorizontalLayout {
                             spacing: 10px;
                             alignment: start;
@@ -931,14 +948,14 @@ export component SettingsWindow inherits Window {
                         }
                     }
                     SettingRow {
-                        label: "Dimensione";
+                        label: (L.en ? "Size" : "Dimensione");
                         Slider { width: 260px; y: (parent.height - self.height) / 2; minimum: 0.8; maximum: 2.0; step: 0.05; value: root.scale; changed(v) => { root.set-scale(v); } }
                         Text { text: round(root.scale * 100) + "%"; color: Pal.text; font-size: 13px; font-weight: 600; vertical-alignment: center; width: 52px; }
                         Rectangle { }
                     }
                     SettingRow {
-                        label: "Opacità dello sfondo";
-                        hint: "A 0% resta solo il testo, con un'ombra per leggerlo";
+                        label: (L.en ? "Background opacity" : "Opacità dello sfondo");
+                        hint: (L.en ? "At 0% only the text remains, with a shadow to keep it readable" : "A 0% resta solo il testo, con un'ombra per leggerlo");
                         Slider { width: 260px; y: (parent.height - self.height) / 2; minimum: 0; maximum: 1; step: 0.05; value: root.bg-opacity; changed(v) => { root.set-opacity(v); } }
                         Text { text: round(root.bg-opacity * 100) + "%"; color: Pal.text; font-size: 13px; font-weight: 600; vertical-alignment: center; width: 52px; }
                         Rectangle { }
@@ -949,14 +966,20 @@ export component SettingsWindow inherits Window {
                     spacing: 16px;
                     alignment: start;
                     SettingRow {
-                        label: "Aggiornamento";
-                        hint: "Ogni quanto leggere i sensori";
+                        label: "Lingua · Language";
+                        hint: (L.en ? "Automatic follows Windows" : "Automatica segue Windows");
+                        Segment { y: (parent.height - self.height) / 2; items: L.en ? ["Automatic", "Italiano", "English"] : ["Automatica", "Italiano", "English"]; current: root.lang-index; select(i) => { root.set-lang(i); } }
+                        Rectangle { }
+                    }
+                    SettingRow {
+                        label: (L.en ? "Refresh rate" : "Aggiornamento");
+                        hint: (L.en ? "How often to read the sensors" : "Ogni quanto leggere i sensori");
                         Segment { y: (parent.height - self.height) / 2; items: ["250 ms", "500 ms", "1 s", "2 s"]; current: root.interval-index; select(i) => { root.set-interval(i); } }
                         Rectangle { }
                     }
                     SettingRow {
-                        label: "Scorciatoia";
-                        hint: root.hotkey-error != "" ? root.hotkey-error : "Mostra o nasconde l'overlay da qualsiasi programma";
+                        label: (L.en ? "Shortcut" : "Scorciatoia");
+                        hint: root.hotkey-error != "" ? root.hotkey-error : (L.en ? "Shows or hides the overlay from any program" : "Mostra o nasconde l'overlay da qualsiasi programma");
                         hk := FocusScope {
                             width: 200px;
                             key-pressed(e) => {
@@ -968,23 +991,23 @@ export component SettingsWindow inherits Window {
                             }
                             Button {
                                 y: (parent.height - self.height) / 2;
-                                text: root.capturing ? "Premi la combinazione…" : root.hotkey == "" ? "Nessuna" : root.hotkey;
+                                text: root.capturing ? (L.en ? "Press the keys…" : "Premi la combinazione…") : root.hotkey == "" ? (L.en ? "None" : "Nessuna") : root.hotkey;
                                 primary: root.capturing;
                                 clicked => { root.start-capture(); hk.focus(); }
                             }
                         }
-                        if root.hotkey != "" && !root.capturing: Button { y: (parent.height - self.height) / 2; text: "Rimuovi"; clicked => { root.clear-hotkey(); } }
+                        if root.hotkey != "" && !root.capturing: Button { y: (parent.height - self.height) / 2; text: (L.en ? "Remove" : "Rimuovi"); clicked => { root.clear-hotkey(); } }
                         Rectangle { }
                     }
                     SettingRow {
-                        label: "Avvio con Windows";
-                        hint: root.autostart-error != "" ? root.autostart-error : "Parte all'accesso, già come amministratore";
+                        label: (L.en ? "Start with Windows" : "Avvio con Windows");
+                        hint: root.autostart-error != "" ? root.autostart-error : (L.en ? "Starts at sign-in, already as administrator" : "Parte all'accesso, già come amministratore");
                         Switch { y: (parent.height - self.height) / 2; on: root.autostart; toggled(v) => { root.set-autostart(v); } }
                         Rectangle { }
                     }
                     SettingRow {
                         label: "Driver PawnIO";
-                        hint: "Serve per le temperature di CPU, scheda madre e RAM";
+                        hint: (L.en ? "Needed for CPU, motherboard and RAM temperatures" : "Serve per le temperature di CPU, scheda madre e RAM");
                         Text {
                             text: root.pawnio-progress != "" ? root.pawnio-progress : root.pawnio-status;
                             color: root.pawnio-error ? Pal.crit : root.pawnio-ready ? Pal.text : root.pawnio-busy ? Pal.soft : Pal.mute;
@@ -993,13 +1016,13 @@ export component SettingsWindow inherits Window {
                             vertical-alignment: center;
                             wrap: word-wrap;
                         }
-                        if !root.pawnio-ready && !root.pawnio-busy: Button { y: (parent.height - self.height) / 2; text: root.pawnio-error ? "Riprova" : root.pawnio-action; clicked => { root.open-pawnio(); } }
+                        if !root.pawnio-ready && !root.pawnio-busy: Button { y: (parent.height - self.height) / 2; text: root.pawnio-error ? (L.en ? "Try again" : "Riprova") : root.pawnio-action; clicked => { root.open-pawnio(); } }
                         Rectangle { }
                     }
                     SettingRow {
-                        label: "Impostazioni salvate";
+                        label: (L.en ? "Saved settings" : "Impostazioni salvate");
                         hint: "%APPDATA%\\Glance";
-                        Button { y: (parent.height - self.height) / 2; text: "Apri cartella"; clicked => { root.open-folder(); } }
+                        Button { y: (parent.height - self.height) / 2; text: (L.en ? "Open folder" : "Apri cartella"); clicked => { root.open-folder(); } }
                         Rectangle { }
                     }
                     // Informazioni: il logo grande, con nome e versione.
@@ -1020,8 +1043,8 @@ export component SettingsWindow inherits Window {
                             alignment: center;
                             spacing: 4px;
                             Text { text: "Glance"; font-size: 22px; font-weight: 700; color: Pal.text; }
-                            Text { text: "Versione " + root.version; font-size: 13px; font-weight: 500; color: Pal.soft; }
-                            Text { text: "Uso e temperature dei componenti, sopra i giochi o sul secondo monitor."; font-size: 12px; color: Pal.mute; wrap: word-wrap; }
+                            Text { text: (L.en ? "Version " : "Versione ") + root.version; font-size: 13px; font-weight: 500; color: Pal.soft; }
+                            Text { text: (L.en ? "Usage and temperatures of your components, over games or on your second monitor." : "Uso e temperature dei componenti, sopra i giochi o sul secondo monitor."); font-size: 12px; color: Pal.mute; wrap: word-wrap; }
                         }
                     }
                 }

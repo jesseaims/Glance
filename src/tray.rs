@@ -1,5 +1,6 @@
 //! Icona nell'area di notifica con il suo menu.
 
+use crate::i18n::t;
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{
@@ -73,11 +74,11 @@ pub fn menu(hwnd: HWND, visible: bool, moving: bool) -> usize {
             let flags = MF_STRING | if checked { MF_CHECKED } else { MF_UNCHECKED };
             let _ = AppendMenuW(m, flags, id, PCWSTR(w.as_ptr()));
         };
-        item(CMD_TOGGLE, "Mostra overlay", visible);
-        item(CMD_MOVE, if moving { "Fine spostamento" } else { "Sposta overlay" }, moving);
-        item(CMD_SETTINGS, "Impostazioni…", false);
+        item(CMD_TOGGLE, t("Mostra overlay", "Show overlay"), visible);
+        item(CMD_MOVE, if moving { t("Fine spostamento", "Stop moving") } else { t("Sposta overlay", "Move overlay") }, moving);
+        item(CMD_SETTINGS, t("Impostazioni…", "Settings…"), false);
         let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
-        item(CMD_QUIT, "Esci", false);
+        item(CMD_QUIT, t("Esci", "Quit"), false);
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
         // Necessario perché il menu si chiuda cliccando altrove.

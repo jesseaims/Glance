@@ -57,6 +57,8 @@ pub struct Component {
     pub default_thresholds: (f32, f32),
     /// Solo per i dischi: numero del disco fisico.
     pub disk_number: Option<u32>,
+    /// Solo per i dischi: è quello di Windows.
+    pub system_disk: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -112,6 +114,7 @@ pub fn detect() -> Hardware {
         needs_driver: if driver { Caps::default() } else { cpu_driver },
         default_thresholds: cpu_thresholds(&cpu_name),
         disk_number: None,
+        system_disk: false,
     });
 
     // GPU (NVIDIA tramite NVML)
@@ -125,6 +128,7 @@ pub fn detect() -> Hardware {
             needs_driver: Caps::default(),
             default_thresholds: (75.0, 83.0),
             disk_number: None,
+        system_disk: false,
         });
     }
 
@@ -144,6 +148,7 @@ pub fn detect() -> Hardware {
         needs_driver: Caps { temp: ram_temp, ..Default::default() },
         default_thresholds: (55.0, 70.0),
         disk_number: None,
+        system_disk: false,
     });
 
     // Scheda madre: sensori del chip Super I/O, solo tramite PawnIO.
@@ -158,12 +163,13 @@ pub fn detect() -> Hardware {
     components.push(Component {
         id: "mobo".into(),
         kind: ComponentKind::Mobo,
-        model: if board.is_empty() { "Scheda madre".into() } else { tidy_name(&board) },
+        model: if board.is_empty() { crate::i18n::t("Scheda madre", "Motherboard").into() } else { tidy_name(&board) },
         default_label: "MOBO".into(),
         caps: Caps::default(),
         needs_driver: Caps { temp: true, fan: true, ..Default::default() },
         default_thresholds: (60.0, 75.0),
         disk_number: None,
+        system_disk: false,
     });
 
     // Dischi
@@ -181,12 +187,13 @@ pub fn detect() -> Hardware {
         components.push(Component {
             id: d.id(),
             kind: ComponentKind::Disk,
-            model: if d.system { format!("{} · disco di sistema", tidy_name(&d.model)) } else { tidy_name(&d.model) },
+            model: tidy_name(&d.model),
             default_label: label,
             caps: Caps { usage: true, temp: d.has_temp, ..Default::default() },
             needs_driver: Caps::default(),
             default_thresholds: d.default_thresholds(),
             disk_number: Some(d.number),
+            system_disk: d.system,
         });
     }
 

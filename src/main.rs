@@ -5,6 +5,7 @@ mod autostart;
 mod config;
 mod hardware;
 mod hotkey;
+mod i18n;
 mod model;
 mod overlay;
 mod pawnio_setup;

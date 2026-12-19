@@ -9,6 +9,7 @@ use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
 use windows::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingleObject};
 use windows::core::PCWSTR;
 
+use crate::i18n::t;
 use crate::win::{self, Handle};
 
 const DEVICE_PATH: &str = r"\\?\GLOBALROOT\Device\PawnIO";
@@ -30,10 +31,10 @@ pub enum Status {
 impl Status {
     pub fn describe(self) -> &'static str {
         match self {
-            Status::NotInstalled => "PawnIO non è installato",
-            Status::NeedsAdmin => "PawnIO richiede di avviare Glance come amministratore",
-            Status::MissingModules => "Mancano i moduli di PawnIO",
-            Status::Ready => "PawnIO attivo",
+            Status::NotInstalled => t("PawnIO non è installato", "PawnIO is not installed"),
+            Status::NeedsAdmin => t("Serve l'avvio come amministratore", "Needs administrator rights"),
+            Status::MissingModules => t("Mancano i moduli di PawnIO", "PawnIO modules are missing"),
+            Status::Ready => t("PawnIO attivo", "PawnIO active"),
         }
     }
 }

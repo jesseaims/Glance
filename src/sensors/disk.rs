@@ -82,7 +82,7 @@ pub fn enumerate() -> Vec<DiskInfo> {
         let model = match (vendor.is_empty(), product.is_empty()) {
             (false, false) if !product.starts_with(&vendor) => format!("{vendor} {product}"),
             (_, false) => product,
-            _ => format!("Disco {number}"),
+            _ => format!("{} {number}", crate::i18n::t("Disco", "Disk")),
         };
         let ssd = bus == BUS_NVME || !seek_penalty(&h).unwrap_or(true);
         let has_temp = read_temp(&h).is_some();

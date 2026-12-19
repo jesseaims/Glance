@@ -124,6 +124,10 @@ pub struct Config {
     /// Scorciatoia globale per mostrare/nascondere, es. "Ctrl+Shift+O". Vuota = nessuna.
     pub hotkey: String,
     pub autostart: bool,
+    /// Lingua dell'interfaccia: "auto" (quella di Windows), "it" o "en".
+    /// Le impostazioni salvate prima dell'inglese restano in italiano.
+    #[serde(default = "lang_before_english")]
+    pub lang: String,
     pub components: Vec<ComponentCfg>,
 }
 
@@ -149,9 +153,14 @@ impl Default for Config {
             interval_ms: 1000,
             hotkey: "Ctrl+Shift+O".to_string(),
             autostart: false,
+            lang: "auto".to_string(),
             components: Vec::new(),
         }
     }
+}
+
+fn lang_before_english() -> String {
+    "it".to_string()
 }
 
 pub fn dir() -> PathBuf {
@@ -171,7 +180,7 @@ impl Config {
     pub fn load() -> Config {
         let mut cfg = std::fs::read_to_string(path())
             .ok()
-            .and_then(|s| serde_json::from_str::<Config>(&s).ok())
+            .and_then(|s| serde_json::from_str::<Config>(s.trim_start_matches('\u{feff}')).ok())
             .unwrap_or_default();
         cfg.sanitize();
         cfg

@@ -15,6 +15,7 @@ use windows::Win32::UI::Shell::{SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, Shel
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::PCWSTR;
 
+use crate::i18n::t;
 use crate::sensors::pawnio;
 use crate::win;
 
@@ -34,7 +35,7 @@ fn run(tool: &str, args: &[&str]) -> Result<Vec<u8>, String> {
         .args(args)
         .creation_flags(CREATE_NO_WINDOW)
         .output()
-        .map_err(|_| format!("{tool} non disponibile in questa versione di Windows"))?;
+        .map_err(|_| format!("{tool} {}", t("non disponibile in questa versione di Windows", "is not available in this version of Windows")))?;
     if out.status.success() {
         Ok(out.stdout)
     } else {
@@ -50,13 +51,13 @@ fn fetch(url: &str, dest: Option<&Path>) -> Result<Vec<u8>, String> {
         args.extend(["-o", dest_s.as_str()]);
     }
     args.push(url);
-    run("curl.exe", &args).map_err(|e| if e.is_empty() { "Download non riuscito: controlla la connessione".into() } else { e })
+    run("curl.exe", &args).map_err(|e| if e.is_empty() { t("Download non riuscito: controlla la connessione", "Download failed: check your connection").into() } else { e })
 }
 
 fn work_dir() -> Result<PathBuf, String> {
     let d = std::env::temp_dir().join("Glance-PawnIO");
     let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).map_err(|_| "Impossibile creare la cartella temporanea".to_string())?;
+    std::fs::create_dir_all(&d).map_err(|_| t("Impossibile creare la cartella temporanea", "Could not create the temporary folder").to_string())?;
     Ok(d)
 }
 
@@ -88,7 +89,7 @@ fn run_elevated_and_wait(file: &Path) -> Result<(), String> {
         ..Default::default()
     };
     unsafe {
-        ShellExecuteExW(&mut info).map_err(|_| "Installazione annullata".to_string())?;
+        ShellExecuteExW(&mut info).map_err(|_| t("Installazione annullata", "Installation cancelled").to_string())?;
         if !info.hProcess.is_invalid() {
             WaitForSingleObject(info.hProcess, INFINITE);
             let mut code = 0u32;
@@ -106,51 +107,54 @@ pub fn install_driver() -> Result<(), String> {
     fetch(SETUP_URL, Some(&setup))?;
     if !signed_by_author(&setup) {
         let _ = std::fs::remove_file(&setup);
-        return Err("L'installer scaricato non ha una firma valida: non l'ho avviato".into());
+        return Err(t("L'installer scaricato non ha una firma valida: non l'ho avviato", "The downloaded installer has no valid signature: it was not started").into());
     }
     let r = run_elevated_and_wait(&setup);
     let _ = std::fs::remove_dir_all(&dir);
     r?;
-    if pawnio::installed() { Ok(()) } else { Err("PawnIO non risulta installato".into()) }
+    if pawnio::installed() { Ok(()) } else { Err(t("PawnIO non risulta installato", "PawnIO does not appear to be installed").into()) }
 }
 
 /// Scarica l'ultimo rilascio dei moduli ed estrae i file .bin in %APPDATA%\Glance\modules.
 pub fn download_modules() -> Result<(), String> {
     let json = fetch(MODULES_API, None)?;
-    let release: serde_json::Value = serde_json::from_slice(&json).map_err(|_| "Risposta di GitHub non valida".to_string())?;
+    let release: serde_json::Value = serde_json::from_slice(&json).map_err(|_| t("Risposta di GitHub non valida", "Invalid response from GitHub").to_string())?;
     let url = release["assets"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|a| a["browser_download_url"].as_str())
         .find(|u| u.starts_with("https://github.com/namazso/PawnIO.Modules/releases/download/") && u.ends_with(".zip"))
-        .ok_or_else(|| "Nessun pacchetto di moduli nell'ultimo rilascio".to_string())?
+        .ok_or_else(|| t("Nessun pacchetto di moduli nell'ultimo rilascio", "No module package in the latest release").to_string())?
         .to_string();
 
     let dir = work_dir()?;
     let zip = dir.join("modules.zip");
     fetch(&url, Some(&zip))?;
     let dest = crate::config::dir().join("modules");
-    std::fs::create_dir_all(&dest).map_err(|_| "Impossibile creare la cartella dei moduli".to_string())?;
+    std::fs::create_dir_all(&dest).map_err(|_| t("Impossibile creare la cartella dei moduli", "Could not create the modules folder").to_string())?;
     let zip_s = zip.to_string_lossy().into_owned();
     let dest_s = dest.to_string_lossy().into_owned();
     // Solo i file .bin: niente altro finisce nella cartella.
     let r = run("tar.exe", &["-xf", &zip_s, "-C", &dest_s, "--include", "*.bin"]);
     let _ = std::fs::remove_dir_all(&dir);
-    r.map_err(|_| "Estrazione dei moduli non riuscita".to_string())?;
+    r.map_err(|_| t("Estrazione dei moduli non riuscita", "Could not extract the modules").to_string())?;
     Ok(())
 }
 
 /// Porta PawnIO allo stato pronto: driver, poi moduli. `progress` riceve il passo in corso.
 pub fn setup(progress: impl Fn(&str)) -> Result<(), String> {
     if !pawnio::installed() {
-        progress("Scarico l'installer di PawnIO… conferma la richiesta di Windows e segui l'installazione.");
+        progress(t(
+            "Scarico l'installer di PawnIO… conferma la richiesta di Windows e segui l'installazione.",
+            "Downloading the PawnIO installer… confirm the Windows prompt and follow the setup.",
+        ));
         install_driver()?;
     }
     if !pawnio::modules_present() {
-        progress("Scarico i moduli di PawnIO…");
+        progress(t("Scarico i moduli di PawnIO…", "Downloading PawnIO modules…"));
         download_modules()?;
     }
-    progress("Fatto. Riavvio Glance per attivare le temperature…");
+    progress(t("Fatto. Riavvio Glance per attivare le temperature…", "Done. Restarting Glance to turn on temperatures…"));
     Ok(())
 }

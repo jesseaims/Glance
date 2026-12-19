@@ -9,6 +9,7 @@ Overlay leggerissimo per Windows: uso e temperatura di CPU, GPU, RAM, scheda mad
 - **Ctrl+Shift+O**: mostra o nasconde l'overlay (modificabile in Impostazioni › Sistema).
 - **Icona nella barra delle applicazioni**: clic destro per mostrare l'overlay, spostarlo, aprire le impostazioni o uscire.
 - **Riaprire `glance.exe`** mentre è già attivo apre le impostazioni.
+- **Lingua**: italiano o inglese, in Impostazioni › Sistema. Con «Automatica» segue la lingua di Windows (è la scelta di base per chi installa Glance da zero).
 - Le impostazioni sono salvate in `%APPDATA%\Glance\config.json`.
 
 ## Cosa legge e da dove

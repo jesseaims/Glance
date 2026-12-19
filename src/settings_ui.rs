@@ -2,6 +2,7 @@
 //! Ogni modifica viene salvata subito e l'overlay si aggiorna dal vivo.
 //! Chiudendo la finestra il processo termina: a finestra chiusa non costa nulla.
 
+use crate::i18n::t;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
@@ -40,8 +41,9 @@ pub fn run() {
         return;
     }
 
-    let hw = hardware::detect();
     let mut cfg = Config::load();
+    crate::i18n::set(&cfg.lang);
+    let hw = hardware::detect();
     if cfg.merge_hardware(&hw) {
         let _ = cfg.save();
     }
@@ -65,6 +67,7 @@ pub fn run() {
         st.snap = st.hub.poll(&c);
     }
     ui.set_version(env!("CARGO_PKG_VERSION").into());
+    ui.global::<crate::L>().set_en(crate::i18n::en());
     refresh(&ui, &state.borrow());
     wire(&ui, &state);
     // Scheda iniziale (usata anche per i controlli visivi): --tab 0|1|2
@@ -137,13 +140,13 @@ fn metric_list(c: &ComponentCfg, comp: &hardware::Component) -> Vec<MetricItem> 
     let (caps, drv) = (comp.caps, comp.needs_driver);
     let mem_name = match comp.kind {
         ComponentKind::Gpu => "VRAM",
-        _ => "GB usati",
+        _ => t("GB usati", "GB used"),
     };
     let fan_name = match comp.kind {
-        ComponentKind::Mobo => "Ventole",
-        _ => "Ventola",
+        ComponentKind::Mobo => t("Ventole", "Fans"),
+        _ => t("Ventola", "Fan"),
     };
-    add("usage", "Uso", c.usage, caps.usage, drv.usage);
+    add("usage", t("Uso", "Usage"), c.usage, caps.usage, drv.usage);
     add("temp", "Temp", c.temp, caps.temp, drv.temp);
     add("clock", "Clock", c.clock, caps.clock, drv.clock);
     add("memory", mem_name, c.memory, caps.memory, drv.memory);
@@ -155,25 +158,25 @@ fn metric_list(c: &ComponentCfg, comp: &hardware::Component) -> Vec<MetricItem> 
 fn detail(comp: &hardware::Component, hw: &Hardware) -> String {
     match comp.kind {
         ComponentKind::Ram => match hw.memory_type {
-            hardware::MemoryType::Ddr4 => format!("{} · senza sensore di temperatura", comp.model),
+            hardware::MemoryType::Ddr4 => format!("{} · {}", comp.model, t("senza sensore di temperatura", "no temperature sensor")),
             _ => comp.model.clone(),
         },
-        ComponentKind::Disk if comp.disk_number == Some(0) || comp.default_label == "NVMe" => comp.model.clone(),
+        ComponentKind::Disk if comp.system_disk => format!("{} · {}", comp.model, t("disco di sistema", "system disk")),
         _ => comp.model.clone(),
     }
 }
 
 fn anchor_text(a: Anchor) -> &'static str {
     match a {
-        Anchor::TopLeft => "In alto a sinistra. Clicca un riquadro per spostarlo.",
-        Anchor::TopCenter => "In alto al centro. Clicca un riquadro per spostarlo.",
-        Anchor::TopRight => "In alto a destra. Clicca un riquadro per spostarlo.",
-        Anchor::MiddleLeft => "A metà, a sinistra. Clicca un riquadro per spostarlo.",
-        Anchor::MiddleRight => "A metà, a destra. Clicca un riquadro per spostarlo.",
-        Anchor::BottomLeft => "In basso a sinistra. Clicca un riquadro per spostarlo.",
-        Anchor::BottomCenter => "In basso al centro. Clicca un riquadro per spostarlo.",
-        Anchor::BottomRight => "In basso a destra. Clicca un riquadro per spostarlo.",
-        Anchor::Custom => "Posizione libera, scelta trascinando. Clicca un riquadro per agganciarlo.",
+        Anchor::TopLeft => t("In alto a sinistra. Clicca un riquadro per spostarlo.", "Top left. Click a cell to move it."),
+        Anchor::TopCenter => t("In alto al centro. Clicca un riquadro per spostarlo.", "Top center. Click a cell to move it."),
+        Anchor::TopRight => t("In alto a destra. Clicca un riquadro per spostarlo.", "Top right. Click a cell to move it."),
+        Anchor::MiddleLeft => t("A metà, a sinistra. Clicca un riquadro per spostarlo.", "Middle left. Click a cell to move it."),
+        Anchor::MiddleRight => t("A metà, a destra. Clicca un riquadro per spostarlo.", "Middle right. Click a cell to move it."),
+        Anchor::BottomLeft => t("In basso a sinistra. Clicca un riquadro per spostarlo.", "Bottom left. Click a cell to move it."),
+        Anchor::BottomCenter => t("In basso al centro. Clicca un riquadro per spostarlo.", "Bottom center. Click a cell to move it."),
+        Anchor::BottomRight => t("In basso a destra. Clicca un riquadro per spostarlo.", "Bottom right. Click a cell to move it."),
+        Anchor::Custom => t("Posizione libera, scelta trascinando. Clicca un riquadro per agganciarlo.", "Free position, set by dragging. Click a cell to snap it."),
     }
 }
 
@@ -275,6 +278,7 @@ fn refresh(ui: &SettingsWindow, st: &State) {
     ui.set_bg_opacity(cfg.bg_opacity);
     ui.set_margin(cfg.margin);
     ui.set_theme_index(if cfg.theme == Theme::Light { 1 } else { 0 });
+    ui.set_lang_index(crate::i18n::LANGS.iter().position(|l| *l == cfg.lang).unwrap_or(0) as i32);
     ui.set_accent_hex(cfg.accent.to_uppercase().into());
     ui.set_interval_index(INTERVALS.iter().position(|v| *v == cfg.interval_ms).unwrap_or(2) as i32);
     ui.set_hotkey(cfg.hotkey.replace('+', " ").into());
@@ -286,18 +290,24 @@ fn refresh(ui: &SettingsWindow, st: &State) {
     ui.set_pawnio_status(status.describe().into());
     ui.set_pawnio_hint(
         match status {
-            pawnio::Status::NotInstalled => "Servono il driver PawnIO e l'avvio come amministratore: Glance li scarica e installa per te.",
-            pawnio::Status::NeedsAdmin => "PawnIO è installato: riavvia Glance come amministratore.",
-            pawnio::Status::MissingModules => "PawnIO è installato, ma mancano i suoi moduli: Glance li scarica per te.",
-            pawnio::Status::Ready => "Temperature di CPU e scheda madre attive.",
+            pawnio::Status::NotInstalled => t(
+                "Servono il driver PawnIO e l'avvio come amministratore: Glance li scarica e installa per te.",
+                "They need the PawnIO driver and running as administrator: Glance downloads and installs it for you.",
+            ),
+            pawnio::Status::NeedsAdmin => t("PawnIO è installato: riavvia Glance come amministratore.", "PawnIO is installed: restart Glance as administrator."),
+            pawnio::Status::MissingModules => t(
+                "PawnIO è installato, ma mancano i suoi moduli: Glance li scarica per te.",
+                "PawnIO is installed, but its modules are missing: Glance downloads them for you.",
+            ),
+            pawnio::Status::Ready => t("Temperature di CPU e scheda madre attive.", "CPU and motherboard temperatures are on."),
         }
         .into(),
     );
     ui.set_pawnio_action(
         match status {
-            pawnio::Status::NotInstalled => "Installa PawnIO",
-            pawnio::Status::NeedsAdmin => "Riavvia come amministratore",
-            _ => "Scarica i moduli",
+            pawnio::Status::NotInstalled => t("Installa PawnIO", "Install PawnIO"),
+            pawnio::Status::NeedsAdmin => t("Riavvia come amministratore", "Restart as administrator"),
+            _ => t("Scarica i moduli", "Download modules"),
         }
         .into(),
     );
@@ -461,6 +471,12 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
         st.cfg.margin = v;
         commit(&ui, st);
     });
+    on!(on_set_lang, |st, ui, i: i32| {
+        st.cfg.lang = crate::i18n::LANGS.get(i as usize).copied().unwrap_or("auto").to_string();
+        crate::i18n::set(&st.cfg.lang);
+        ui.global::<crate::L>().set_en(crate::i18n::en());
+        commit(&ui, st);
+    });
     on!(on_set_theme, |st, ui, i: i32| {
         st.cfg.theme = if i == 1 { Theme::Light } else { Theme::Dark };
         commit(&ui, st);
@@ -501,7 +517,7 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
         let combo = parts.join("+");
         ui.set_capturing(false);
         if hotkey::parse(&combo).is_none() {
-            ui.set_hotkey_error("Aggiungi Ctrl, Alt o Shift (oppure usa un tasto F1–F24)".into());
+            ui.set_hotkey_error(t("Aggiungi Ctrl, Alt o Shift (oppure usa un tasto F1–F24)", "Add Ctrl, Alt or Shift (or use an F1–F24 key)").into());
             return;
         }
         ui.set_hotkey_error("".into());
@@ -513,7 +529,7 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
             st.cfg.autostart = v;
             ui.set_autostart_error("".into());
         } else {
-            ui.set_autostart_error("Non riuscito: apri Glance come amministratore e riprova".into());
+            ui.set_autostart_error(t("Non riuscito: apri Glance come amministratore e riprova", "Failed: open Glance as administrator and try again").into());
         }
         commit(&ui, st);
     });
@@ -545,7 +561,7 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
             }
             ui.set_pawnio_busy(true);
             ui.set_pawnio_error(false);
-            ui.set_pawnio_progress("Preparo…".into());
+            ui.set_pawnio_progress(t("Preparo…", "Getting ready…").into());
             let weak = weak.clone();
             std::thread::spawn(move || {
                 let say = |msg: String, busy: bool, error: bool| {

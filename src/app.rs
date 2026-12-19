@@ -93,8 +93,9 @@ pub fn run(args: &[String]) {
     }
     let _mutex = mutex;
 
-    let hw = hardware::detect();
     let mut cfg = Config::load();
+    crate::i18n::set(&cfg.lang);
+    let hw = hardware::detect();
     let first_run = !crate::config::path().exists();
     if cfg.merge_hardware(&hw) || first_run {
         let _ = cfg.save();
@@ -207,9 +208,8 @@ fn wait_for_exit(pid: u32) {
 
 /// Chiude la finestra impostazioni con garbo; se entro un secondo non è uscita, termina il suo processo.
 fn close_settings(child: Option<Child>) {
-    let t = win::wide(SETTINGS_TITLE);
-    unsafe {
-        if let Ok(h) = FindWindowW(PCWSTR::null(), PCWSTR(t.as_ptr())) {
+    if let Some(h) = find_settings() {
+        unsafe {
             let _ = PostMessageW(Some(h), WM_CLOSE, WPARAM(0), LPARAM(0));
         }
     }
@@ -388,12 +388,19 @@ fn open_settings() {
     });
 }
 
-pub const SETTINGS_TITLE: &str = "Glance — Impostazioni";
+/// Titolo della finestra impostazioni, nelle due lingue.
+pub const SETTINGS_TITLES: [&str; 2] = ["Glance — Impostazioni", "Glance — Settings"];
+
+fn find_settings() -> Option<HWND> {
+    SETTINGS_TITLES.iter().find_map(|t| {
+        let w = win::wide(t);
+        unsafe { FindWindowW(PCWSTR::null(), PCWSTR(w.as_ptr())).ok() }
+    })
+}
 
 fn focus_settings() {
-    let t = win::wide(SETTINGS_TITLE);
-    unsafe {
-        if let Ok(h) = FindWindowW(PCWSTR::null(), PCWSTR(t.as_ptr())) {
+    if let Some(h) = find_settings() {
+        unsafe {
             let _ = ShowWindow(h, SW_RESTORE);
             let _ = SetForegroundWindow(h);
         }
@@ -404,6 +411,7 @@ fn reload() {
     with_app(|app| {
         let moving = app.overlay.moving;
         app.cfg = Config::load();
+        crate::i18n::set(&app.cfg.lang);
         hotkey::register(app.host, &app.cfg.hotkey);
         publish(app);
         if moving {

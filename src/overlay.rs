@@ -402,7 +402,7 @@ impl GridWindow {
             }
             // Didascalia al centro: come si sposta e come si esce.
             if let Some(fmt) = gfx.format(13.0 * s, 500)
-                && let Some(t) = Text::new(gfx, "Trascina l'overlay  ·  Doppio clic o Esc per finire", &fmt)
+                && let Some(t) = Text::new(gfx, crate::i18n::t("Trascina l'overlay  ·  Doppio clic o Esc per finire", "Drag the overlay  ·  Double-click or Esc to finish"), &fmt)
             {
                 let (px, py) = (14.0 * s, 9.0 * s);
                 let x = ((w as f32 - t.width) / 2.0).round();
