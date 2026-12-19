@@ -245,6 +245,7 @@ fn refresh(ui: &SettingsWindow, st: &State) {
         .collect();
     ui.set_preview_rows(ModelRc::new(VecModel::from(prows)));
     ui.set_preview_cols(ModelRc::new(VecModel::from(cols.to_vec())));
+    ui.set_preview_label_chars(rows.iter().map(|r| r.label.chars().count()).max().unwrap_or(3) as i32);
 
     let mon_items: Vec<MonitorItem> = st
         .monitors
@@ -278,6 +279,7 @@ fn refresh(ui: &SettingsWindow, st: &State) {
     ui.set_bg_opacity(cfg.bg_opacity);
     ui.set_margin(cfg.margin);
     ui.set_theme_index(if cfg.theme == Theme::Light { 1 } else { 0 });
+    ui.set_name_index(if cfg.show_model { 1 } else { 0 });
     ui.set_lang_index(crate::i18n::LANGS.iter().position(|l| *l == cfg.lang).unwrap_or(0) as i32);
     ui.set_accent_hex(cfg.accent.to_uppercase().into());
     ui.set_interval_index(INTERVALS.iter().position(|v| *v == cfg.interval_ms).unwrap_or(2) as i32);
@@ -475,6 +477,10 @@ fn wire(ui: &SettingsWindow, state: &Shared) {
         st.cfg.lang = crate::i18n::LANGS.get(i as usize).copied().unwrap_or("auto").to_string();
         crate::i18n::set(&st.cfg.lang);
         ui.global::<crate::L>().set_en(crate::i18n::en());
+        commit(&ui, st);
+    });
+    on!(on_set_names, |st, ui, i: i32| {
+        st.cfg.show_model = i == 1;
         commit(&ui, st);
     });
     on!(on_set_theme, |st, ui, i: i32| {

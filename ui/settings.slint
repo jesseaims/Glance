@@ -348,6 +348,7 @@ component PreviewOverlay inherits Rectangle {
     in property <bool> light;
     in property <float> scale: 1;
     in property <string> focus-id;
+    in property <int> label-chars: 3;
     property <length> vs: 13px * root.scale;
     property <length> ls: 9px * root.scale;
     property <color> fg: root.light ? #0B1019 : #F3E9DA;
@@ -385,7 +386,7 @@ component PreviewOverlay inherits Rectangle {
                 spacing: 2px * root.scale;
                 HorizontalLayout {
                     spacing: 7px * root.scale;
-                    Text { text: row.label; width: 30px * root.scale; font-size: root.ls; font-weight: 500; color: root.lab; vertical-alignment: center; }
+                    Text { text: row.label; width: max(30px * root.scale, root.label-chars * root.ls * 0.62); font-size: root.ls; font-weight: 500; color: root.lab; vertical-alignment: center; }
                     for c[i] in row.cells: HorizontalLayout {
                         visible: root.cols[i];
                         width: root.cols[i] ? [34px, 30px, 58px, 50px, 40px, 56px][i] * root.scale : 0px;
@@ -479,6 +480,7 @@ component MonitorPreview inherits Rectangle {
     in property <int> anchor;
     in property <float> custom-x;
     in property <float> custom-y;
+    in property <int> label-chars: 3;
     in property <[PreviewRow]> rows;
     in property <[bool]> cols;
     in property <bool> horizontal;
@@ -521,13 +523,26 @@ component MonitorPreview inherits Rectangle {
         for d in 100: Rectangle { x: d * 6px; width: 3px; height: 1px; background: Pal.text.with-alpha(0.14); }
     }
 
+    // Copia invisibile per misurare l'overlay: se è più largo del monitor finto
+    // (nomi lunghi in orizzontale), l'anteprima si rimpicciolisce per starci tutta.
+    measure := PreviewOverlay {
+        x: 0; y: 0;
+        opacity: 0;
+        rows: root.rows;
+        label-chars: root.label-chars;
+        cols: root.cols;
+        horizontal: root.horizontal;
+        scale: root.scale;
+    }
+
     ov := PreviewOverlay {
         rows: root.rows;
+        label-chars: root.label-chars;
         cols: root.cols;
         horizontal: root.horizontal;
         bg-opacity: root.bg-opacity;
         light: root.light;
-        scale: root.scale;
+        scale: root.scale * min(1, (root.width - 24px) / max(1px, measure.preferred-width));
         focus-id: root.focus-id;
         property <length> m: 12px;
         property <int> ax: root.anchor < 0 ? -1 : root.anchor < 3 ? root.anchor : root.anchor == 3 ? 0 : root.anchor == 4 ? 2 : root.anchor - 5;
@@ -679,6 +694,9 @@ export component SettingsWindow inherits Window {
 
     in property <[ComponentItem]> components;
     in property <[PreviewRow]> preview-rows;
+    in property <int> preview-label-chars: 3;
+    in property <int> name-index;
+    callback set-names(int);
     in property <[bool]> preview-cols: [true, true, false, false, false, false];
     in property <[MonitorItem]> monitors;
     in property <int> monitor-index;
@@ -814,6 +832,7 @@ export component SettingsWindow inherits Window {
                         custom-x: root.custom-x;
                         custom-y: root.custom-y;
                         rows: root.preview-rows;
+                        label-chars: root.preview-label-chars;
                         cols: root.preview-cols;
                         horizontal: root.layout-index == 1;
                         bg-opacity: root.bg-opacity;
@@ -928,6 +947,12 @@ export component SettingsWindow inherits Window {
                 if root.tab == 1: VerticalLayout {
                     spacing: 16px;
                     alignment: start;
+                    SettingRow {
+                        label: (L.en ? "Row names" : "Nomi nelle righe");
+                        hint: (L.en ? "Model shows e.g. Ryzen 7 5800X instead of CPU. Rows you renamed keep your name." : "Modello mostra per esempio Ryzen 7 5800X al posto di CPU. Le righe che hai rinominato tengono il tuo nome.");
+                        Segment { y: (parent.height - self.height) / 2; items: L.en ? ["Type", "Model"] : ["Tipo", "Modello"]; current: root.name-index; select(i) => { root.set-names(i); } }
+                        Rectangle { }
+                    }
                     SettingRow {
                         label: (L.en ? "Theme" : "Tema");
                         Segment { y: (parent.height - self.height) / 2; items: L.en ? ["Dark", "Light"] : ["Scuro", "Chiaro"]; current: root.theme-index; select(i) => { root.set-theme(i); } }

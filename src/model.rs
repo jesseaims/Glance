@@ -61,7 +61,11 @@ pub fn rows(cfg: &Config, hw: &Hardware, snap: &Snapshot) -> Vec<Row> {
         .filter_map(|c| {
             let comp = hw.component(&c.id)?;
             let r = snap.get(&c.id).unwrap_or(&empty);
-            Some(row(c, &comp.caps, &comp.needs_driver, r))
+            let mut row = row(c, &comp.caps, &comp.needs_driver, r);
+            if cfg.show_model && c.label == comp.default_label {
+                row.label = comp.short_name.clone();
+            }
+            Some(row)
         })
         .filter(|r| r.cells.iter().any(|c| c.is_some()))
         .collect()

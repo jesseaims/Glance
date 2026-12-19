@@ -128,6 +128,9 @@ pub struct Config {
     /// Le impostazioni salvate prima dell'inglese restano in italiano.
     #[serde(default = "lang_before_english")]
     pub lang: String,
+    /// Nelle righe dell'overlay il modello ("RTX 3060 Ti") al posto del tipo ("GPU").
+    /// Vale solo per le righe che non hai rinominato.
+    pub show_model: bool,
     pub components: Vec<ComponentCfg>,
 }
 
@@ -154,6 +157,7 @@ impl Default for Config {
             hotkey: "Ctrl+Shift+O".to_string(),
             autostart: false,
             lang: "auto".to_string(),
+            show_model: false,
             components: Vec::new(),
         }
     }

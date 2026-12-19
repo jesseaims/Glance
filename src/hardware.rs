@@ -47,8 +47,10 @@ pub struct Caps {
 pub struct Component {
     pub id: String,
     pub kind: ComponentKind,
-    /// Nome del modello, es. "AMD Ryzen 7 5800X 8-Core Processor".
+    /// Nome del modello, es. "AMD Ryzen 7 5800X".
     pub model: String,
+    /// Nome breve per l'overlay, es. "Ryzen 7 5800X" o "RTX 3060 Ti".
+    pub short_name: String,
     pub default_label: String,
     /// Dati disponibili adesso.
     pub caps: Caps,
@@ -74,6 +76,8 @@ pub struct Hardware {
     pub pawnio: pawnio::Status,
     pub memory_type: MemoryType,
     pub cpu_vendor_amd: bool,
+    /// La scheda grafica scelta e come leggerla.
+    pub gpu: Option<crate::sensors::gpu::GpuInfo>,
 }
 
 impl Hardware {
@@ -96,12 +100,13 @@ pub fn detect() -> Hardware {
     .unwrap_or_else(|| "CPU".to_string());
     let cpu_name = tidy_name(&cpu_name);
     let amd = cpu_name.contains("AMD");
-    // Le temperature e i consumi dei Ryzen (famiglie 17h–1Ah) si leggono tramite PawnIO.
-    let amd_supported = amd && crate::sensors::amd::family_supported();
-    let cpu_driver = Caps { temp: amd_supported, power: amd_supported, ..Default::default() };
+    // Temperature e consumi si leggono tramite PawnIO: Ryzen (famiglie 17h–1Ah) e Intel Core.
+    let sensor = (amd && crate::sensors::amd::family_supported()) || crate::sensors::intel::supported();
+    let cpu_driver = Caps { temp: sensor, power: sensor, ..Default::default() };
     components.push(Component {
         id: "cpu".into(),
         kind: ComponentKind::Cpu,
+        short_name: short_name(ComponentKind::Cpu, &cpu_name),
         model: cpu_name.clone(),
         default_label: "CPU".into(),
         caps: Caps {
@@ -117,18 +122,29 @@ pub fn detect() -> Hardware {
         system_disk: false,
     });
 
-    // GPU (NVIDIA tramite NVML)
-    if let Some(name) = crate::sensors::gpu::detect_name() {
+    // GPU: NVIDIA tramite NVML, le altre tramite Windows.
+    let gpu = crate::sensors::gpu::detect();
+    if let Some(g) = &gpu {
+        let model = tidy_name(&g.name);
+        let nvml = g.backend == crate::sensors::gpu::Backend::Nvml;
         components.push(Component {
             id: "gpu".into(),
             kind: ComponentKind::Gpu,
-            model: tidy_name(&name),
+            short_name: short_name(ComponentKind::Gpu, &model),
+            model,
             default_label: "GPU".into(),
-            caps: Caps { usage: true, temp: true, clock: true, memory: true, power: true, fan: true },
+            caps: Caps {
+                usage: true,
+                temp: g.temp,
+                clock: g.clock,
+                memory: nvml || g.dedicated_bytes > 0,
+                power: nvml,
+                fan: g.fan,
+            },
             needs_driver: Caps::default(),
             default_thresholds: (75.0, 83.0),
             disk_number: None,
-        system_disk: false,
+            system_disk: false,
         });
     }
 
@@ -139,6 +155,11 @@ pub fn detect() -> Hardware {
         id: "ram".into(),
         kind: ComponentKind::Ram,
         model: match memory_type {
+            MemoryType::Ddr4 => "DDR4".into(),
+            MemoryType::Ddr5 => "DDR5".into(),
+            MemoryType::Other => "RAM".into(),
+        },
+        short_name: match memory_type {
             MemoryType::Ddr4 => "DDR4".into(),
             MemoryType::Ddr5 => "DDR5".into(),
             MemoryType::Other => "RAM".into(),
@@ -160,10 +181,12 @@ pub fn detect() -> Hardware {
     .flatten()
     .collect::<Vec<_>>()
     .join(" ");
+    let board_name = if board.is_empty() { crate::i18n::t("Scheda madre", "Motherboard").into() } else { tidy_name(&board) };
     components.push(Component {
         id: "mobo".into(),
+        short_name: short_name(ComponentKind::Mobo, &board_name),
         kind: ComponentKind::Mobo,
-        model: if board.is_empty() { crate::i18n::t("Scheda madre", "Motherboard").into() } else { tidy_name(&board) },
+        model: board_name,
         default_label: "MOBO".into(),
         caps: Caps::default(),
         needs_driver: Caps { temp: true, fan: true, ..Default::default() },
@@ -187,6 +210,7 @@ pub fn detect() -> Hardware {
         components.push(Component {
             id: d.id(),
             kind: ComponentKind::Disk,
+            short_name: short_name(ComponentKind::Disk, &tidy_name(&d.model)),
             model: tidy_name(&d.model),
             default_label: label,
             caps: Caps { usage: true, temp: d.has_temp, ..Default::default() },
@@ -197,7 +221,7 @@ pub fn detect() -> Hardware {
         });
     }
 
-    Hardware { components, pawnio, memory_type, cpu_vendor_amd: amd }
+    Hardware { components, pawnio, memory_type, cpu_vendor_amd: amd, gpu }
 }
 
 /// Nomi commerciali più leggibili: "AMD Ryzen 7 5800X 8-Core Processor" -> "AMD Ryzen 7 5800X".
@@ -218,6 +242,31 @@ pub fn tidy_name(s: &str) -> String {
     }
     // Nomi di schede madri spesso in maiuscolo: "TUF GAMING B450-PLUS II" -> "TUF Gaming B450-Plus II".
     res.replace("GAMING", "Gaming").replace("-PLUS", "-Plus")
+}
+
+/// Nome breve da mostrare nell'overlay al posto di "CPU", "GPU" e così via: senza la marca
+/// quando il modello basta a riconoscerlo. "AMD Ryzen 7 5800X" -> "Ryzen 7 5800X",
+/// "NVIDIA GeForce RTX 3060 Ti" -> "RTX 3060 Ti", "Intel Core i7-13700K" -> "i7-13700K".
+pub fn short_name(kind: ComponentKind, model: &str) -> String {
+    let words: Vec<&str> = model.split_whitespace().collect();
+    let drop: &[&str] = match kind {
+        ComponentKind::Cpu => &["AMD", "Intel"],
+        ComponentKind::Gpu => &["NVIDIA", "GeForce", "AMD", "ATI", "Radeon", "Intel", "Graphics", "GPU"],
+        ComponentKind::Mobo => &["ASUS", "MSI", "Gigabyte", "ASRock", "Biostar", "EVGA", "NZXT", "Dell", "HP", "Lenovo"],
+        ComponentKind::Disk | ComponentKind::Ram => &[],
+    };
+    let mut kept: Vec<&str> = words.iter().copied().filter(|w| !drop.iter().any(|d| d.eq_ignore_ascii_case(w))).collect();
+    // "13th Gen Core i7-13700K" -> "i7-13700K"; "Core Ultra 7 265K" resta com'è.
+    if kind == ComponentKind::Cpu
+        && let Some(i) = kept.windows(2).position(|w| w[0] == "Core" && w[1].starts_with('i') && w[1].contains('-'))
+    {
+        kept.drain(..=i);
+    }
+    // "AMD Radeon Graphics" o "Intel Graphics": senza marca non resterebbe niente.
+    if kept.is_empty() {
+        kept = words.iter().copied().filter(|w| !["AMD", "Intel", "NVIDIA", "ATI"].contains(w)).collect();
+    }
+    if kept.is_empty() { model.trim().to_string() } else { kept.join(" ") }
 }
 
 fn cpu_thresholds(name: &str) -> (f32, f32) {
@@ -275,4 +324,28 @@ fn memory_type() -> MemoryType {
         }
     }
     MemoryType::Other
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nomi_brevi() {
+        let cases = [
+            (ComponentKind::Cpu, "AMD Ryzen 7 5800X 8-Core Processor", "Ryzen 7 5800X"),
+            (ComponentKind::Cpu, "AMD Ryzen 7 7800X3D 8-Core Processor", "Ryzen 7 7800X3D"),
+            (ComponentKind::Cpu, "13th Gen Intel(R) Core(TM) i7-13700K", "i7-13700K"),
+            (ComponentKind::Cpu, "Intel(R) Core(TM) i5-9600K CPU @ 3.70GHz", "i5-9600K"),
+            (ComponentKind::Cpu, "Intel(R) Core(TM) Ultra 7 265K", "Core Ultra 7 265K"),
+            (ComponentKind::Gpu, "NVIDIA GeForce RTX 3060 Ti", "RTX 3060 Ti"),
+            (ComponentKind::Gpu, "AMD Radeon RX 7800 XT", "RX 7800 XT"),
+            (ComponentKind::Gpu, "Intel(R) Arc(TM) A770 Graphics", "Arc A770"),
+            (ComponentKind::Gpu, "AMD Radeon(TM) Graphics", "Radeon Graphics"),
+            (ComponentKind::Mobo, "ASUSTeK COMPUTER INC. TUF GAMING B450-PLUS II", "TUF Gaming B450-Plus II"),
+        ];
+        for (kind, raw, want) in cases {
+            assert_eq!(short_name(kind, &tidy_name(raw)), want, "{raw}");
+        }
+    }
 }

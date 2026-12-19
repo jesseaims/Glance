@@ -5,6 +5,7 @@
 pub mod amd;
 pub mod disk;
 pub mod gpu;
+pub mod intel;
 pub mod pawnio;
 pub mod pdh;
 
@@ -47,8 +48,8 @@ pub struct Hub {
     pdh: Option<Pdh>,
     gpu: Option<gpu::Gpu>,
     gpu_failed: bool,
-    amd: Option<amd::AmdCpu>,
-    amd_failed: bool,
+    cpu_sensor: Option<CpuSensor>,
+    cpu_failed: bool,
     disk_temps: HashMap<u32, disk::DiskTemp>,
 }
 
@@ -61,8 +62,8 @@ impl Hub {
             pdh: Pdh::new(),
             gpu: None,
             gpu_failed: false,
-            amd: None,
-            amd_failed: false,
+            cpu_sensor: None,
+            cpu_failed: false,
             disk_temps: HashMap::new(),
         }
     }
@@ -93,6 +94,9 @@ impl Hub {
             p.ensure(CPU_PERF, cpu.is_some_and(|c| c.clock));
             p.ensure(CPU_FREQ, cpu.is_some_and(|c| c.clock));
             p.ensure(DISK_IDLE, disks.iter().any(|d| d.2));
+            let gpu_pdh = self.hw.gpu.as_ref().is_some_and(|g| g.backend == gpu::Backend::Windows);
+            p.ensure(gpu::PDH_ENGINE, gpu_pdh && gpu_cfg.is_some_and(|g| g.usage));
+            p.ensure(gpu::PDH_MEMORY, gpu_pdh && gpu_cfg.is_some_and(|g| g.memory));
             p.collect();
         }
 
@@ -111,16 +115,16 @@ impl Hub {
                     };
                 }
             }
-            let needs_amd = (c.temp || c.power) && self.hw.pawnio == pawnio::Status::Ready;
-            if needs_amd && self.amd.is_none() && !self.amd_failed {
+            let needs_sensor = (c.temp || c.power) && self.hw.pawnio == pawnio::Status::Ready;
+            if needs_sensor && self.cpu_sensor.is_none() && !self.cpu_failed {
                 let name = self.hw.component("cpu").map(|c| c.model.clone()).unwrap_or_default();
-                self.amd = amd::AmdCpu::open(&name);
-                self.amd_failed = self.amd.is_none();
+                self.cpu_sensor = CpuSensor::open(&name);
+                self.cpu_failed = self.cpu_sensor.is_none();
             }
-            if !needs_amd {
-                self.amd = None;
+            if !needs_sensor {
+                self.cpu_sensor = None;
             }
-            if let Some(a) = &mut self.amd {
+            if let Some(a) = &mut self.cpu_sensor {
                 if c.temp {
                     r.temp = a.temperature();
                 }
@@ -130,23 +134,26 @@ impl Hub {
             }
             snap.insert("cpu".into(), r);
         } else {
-            self.amd = None;
+            self.cpu_sensor = None;
         }
 
         if let Some(g) = gpu_cfg {
             if self.gpu.is_none() && !self.gpu_failed {
-                self.gpu = gpu::Gpu::open();
+                self.gpu = self.hw.gpu.as_ref().and_then(gpu::Gpu::open);
                 self.gpu_failed = self.gpu.is_none();
             }
             if let Some(dev) = &self.gpu {
-                let gr = dev.read(gpu::GpuWants {
-                    usage: g.usage,
-                    temp: g.temp,
-                    clock: g.clock,
-                    memory: g.memory,
-                    power: g.power,
-                    fan: g.fan,
-                });
+                let gr = dev.read(
+                    gpu::GpuWants {
+                        usage: g.usage,
+                        temp: g.temp,
+                        clock: g.clock,
+                        memory: g.memory,
+                        power: g.power,
+                        fan: g.fan,
+                    },
+                    self.pdh.as_ref(),
+                );
                 snap.insert(
                     "gpu".into(),
                     Reading {
@@ -156,12 +163,12 @@ impl Hub {
                         mem_used: gr.mem_used_gb,
                         mem_total: gr.mem_total_gb,
                         power: gr.power,
-                        fan: gr.fan_percent.map(Fan::Percent),
+                        fan: gr.fan_percent.map(Fan::Percent).or(gr.fan_rpm.map(Fan::Rpm)),
                     },
                 );
             }
         } else {
-            // Nessun dato GPU richiesto: si rilascia NVML.
+            // Nessun dato GPU richiesto: si rilascia NVML o il driver.
             self.gpu = None;
             self.gpu_failed = false;
         }
@@ -209,5 +216,31 @@ impl Hub {
         }
 
         snap
+    }
+}
+
+/// Sensore di temperatura e consumo della CPU, tramite PawnIO.
+enum CpuSensor {
+    Amd(amd::AmdCpu),
+    Intel(intel::IntelCpu),
+}
+
+impl CpuSensor {
+    fn open(name: &str) -> Option<CpuSensor> {
+        amd::AmdCpu::open(name).map(CpuSensor::Amd).or_else(|| intel::IntelCpu::open().map(CpuSensor::Intel))
+    }
+
+    fn temperature(&self) -> Option<f32> {
+        match self {
+            CpuSensor::Amd(a) => a.temperature(),
+            CpuSensor::Intel(i) => i.temperature(),
+        }
+    }
+
+    fn package_power(&mut self) -> Option<f32> {
+        match self {
+            CpuSensor::Amd(a) => a.package_power(),
+            CpuSensor::Intel(i) => i.package_power(),
+        }
     }
 }
